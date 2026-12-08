@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.8.5 (Fixed Lab Teleports)
+    Version: 1.8.4 (Stable School Release)
     ============================================================
 --]]
 
@@ -192,70 +192,6 @@ TeleportTab:Button({
     Callback = function() TeleportToCoords("School_Cassette") end,
 })
 
-TeleportTab:Divider()
-
--- ========== СЕКЦИЯ 2: ЛАБА (RESEARCH) ==========
-TeleportTab:Paragraph({
-    Title = "Research (Lab)",
-    Desc  = "Teleports for the Lab map"
-})
-
-TeleportTab:Button({
-    Title    = "Power Switch",
-    Desc     = "Teleport to the power switch",
-    Icon     = "power",
-    Callback = function() TeleportToCoords("Lab_Power") end,
-})
-
-TeleportTab:Button({
-    Title    = "Pack-a-Punch",
-    Desc     = "Teleport to the upgrade machine",
-    Icon     = "zap",
-    Callback = function() TeleportToCoords("Lab_PaP") end,
-})
-
-TeleportTab:Button({
-    Title    = "Mystery Box",
-    Desc     = "Teleport to the Mystery Box",
-    Icon     = "box",
-    Callback = function() TeleportToCoords("Lab_MysteryBox") end,
-})
-
-TeleportTab:Button({
-    Title    = "Quick Revive",
-    Desc     = "Teleport to Quick Revive machine",
-    Icon     = "heart",
-    Callback = function() TeleportToCoords("Lab_QuickRevive") end,
-})
-
-TeleportTab:Button({
-    Title    = "Juggernog",
-    Desc     = "Teleport to Juggernog machine",
-    Icon     = "shield",
-    Callback = function() TeleportToCoords("Lab_Juggernog") end,
-})
-
-TeleportTab:Button({
-    Title    = "Double Tap",
-    Desc     = "Teleport to Double Tap machine",
-    Icon     = "zap",
-    Callback = function() TeleportToCoords("Lab_DoubleTap") end,
-})
-
-TeleportTab:Button({
-    Title    = "Speed Cola",
-    Desc     = "Teleport to Speed Cola machine",
-    Icon     = "wind",
-    Callback = function() TeleportToCoords("Lab_SpeedCola") end,
-})
-
-TeleportTab:Button({
-    Title    = "Mule Kick",
-    Desc     = "Teleport to Mule Kick machine",
-    Icon     = "box",
-    Callback = function() TeleportToCoords("Lab_MuleKick") end,
-})
-
 local VisualTab = Window:Tab({ Title = "Visual", Icon = "eye" })
 
 VisualTab:Toggle({
@@ -403,7 +339,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Version",
-    Desc  = "1.8.5",
+    Desc  = "1.8.4",
 })
 
 AboutTab:Paragraph({
@@ -430,7 +366,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Features",
-    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports (School & Lab)",
+    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports (School)",
 })
 
 AboutTab:Divider()
@@ -447,4 +383,4 @@ AboutTab:Paragraph({
     Desc  = "Free to use, modify and redistribute. Attribution appreciated but not required.",
 })
 
-print("[Grondex Hub] UI loaded — v1.8.5")
+print("[Grondex Hub] UI loaded — v1.8.4")
