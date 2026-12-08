@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.1.0 (Added Fake Double Points)
+    Version: 2.2.0
     ============================================================
 --]]
 
@@ -28,6 +28,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
     Juggernog   = false,
     MuleKick    = false,
     FakeDoublePoints = false,
+    FakeNuke = false,
 }
 
 local Flags = _G.LazarusFlags
@@ -272,6 +273,14 @@ MiscTab:Toggle({
     Callback = function(state) Flags.FakeDoublePoints = state end,
 })
 
+MiscTab:Toggle({
+    Title    = "Fake Nuclear Bomb",
+    Desc     = "Tries to kill all zombies",
+    Icon     = "bomb",
+    Value    = false,
+    Callback = function(state) Flags.FakeNuke = state end,
+})
+
 MiscTab:Divider()
 
 MiscTab:Button({
@@ -295,6 +304,7 @@ MiscTab:Button({
         Flags.Juggernog   = false
         Flags.MuleKick    = false
         Flags.FakeDoublePoints = false
+        Flags.FakeNuke = false
         pcall(function() Window:Destroy() end)
     end,
 })
@@ -348,7 +358,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Version",
-    Desc  = "2.1.0",
+    Desc  = "2.2.0",
 })
 
 AboutTab:Paragraph({
@@ -375,7 +385,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Features",
-    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports, Fake Double Points",
+    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports, Fake Double Points, Fake Nuke",
 })
 
 AboutTab:Divider()
@@ -392,4 +402,4 @@ AboutTab:Paragraph({
     Desc  = "Free to use, modify and redistribute. Attribution appreciated but not required.",
 })
 
-print("[Grondex Hub] UI loaded — v2.1.0")
+print("[Grondex Hub] UI loaded — v2.2.0")
