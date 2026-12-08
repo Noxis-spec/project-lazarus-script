@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.3.2 (Stable, No Triggerbot)
+    Version: 2.3.3 (Money Spam Test)
     ============================================================
 --]]
 
@@ -45,7 +45,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
     SpeedCola   = false,
     Juggernog   = false,
     MuleKick    = false,
-    DoublePoints = false,
+    DoublePoints = false, -- Оставляем тумблер, но теперь он будет спамить
 }
 local Flags = _G.LazarusFlags
 
@@ -529,7 +529,7 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- DOUBLE POINTS
+-- MONEY SPAM (DOUBLE POINTS)
 -- ==========================================
 task.spawn(function()
     while task.wait(0.5) do
@@ -539,9 +539,9 @@ task.spawn(function()
                 local clientDiff = clientRemotes:FindFirstChild("ClientDiff")
                 if clientDiff then
                     pcall(function()
-                        clientDiff:FireServer("AddPoints", 999999)
-                        clientDiff:FireServer("Kill", 999999)
-                        clientDiff:FireServer("Headshot", 999999)
+                        clientDiff:FireServer("AddPoints", 1000)
+                        clientDiff:FireServer("Kill", 100)
+                        clientDiff:FireServer("Headshot", 100)
                     end)
                 end
             end
@@ -600,4 +600,4 @@ function TeleportToCoords(coordName)
     print("[Teleport] Teleported to:", coordName)
 end
 
-print("[Grondex Hub] main loaded — v2.3.2")
+print("[Grondex Hub] main loaded — v2.3.3")
