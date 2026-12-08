@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.8.4 (Stable School Release)
+    Version: 2.1.0 (Added Fake Double Points)
     ============================================================
 --]]
 
@@ -45,6 +45,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
     SpeedCola   = false,
     Juggernog   = false,
     MuleKick    = false,
+    FakeDoublePoints = false, -- Новый флаг
 }
 local Flags = _G.LazarusFlags
 
@@ -528,6 +529,38 @@ task.spawn(function()
 end)
 
 -- ==========================================
+-- FAKE DOUBLE POINTS
+-- ==========================================
+task.spawn(function()
+    while task.wait(0.5) do
+        if Flags.FakeDoublePoints then
+            local clientRemotes = game.ReplicatedStorage:FindFirstChild("ClientRemotes")
+            if clientRemotes then
+                local clientDiff = clientRemotes:FindFirstChild("ClientDiff")
+                if clientDiff then
+                    -- Пытаемся отправить сигнал на сервер
+                    pcall(function()
+                        clientDiff:FireServer("AddPoints", 999999)
+                        clientDiff:FireServer("Kill", 999999)
+                        clientDiff:FireServer("Headshot", 999999)
+                    end)
+                end
+            end
+            
+            -- Пытаемся локально включить Double Points
+            local powerUps = game.Workspace:FindFirstChild("PowerUps")
+            if powerUps then
+                local doublePoints = powerUps:FindFirstChild("DoublePoints")
+                if doublePoints then
+                    -- Если бы у нас был доступ к его свойствам, мы бы их меняли
+                    -- Но пока просто проверяем
+                end
+            end
+        end
+    end
+end)
+
+-- ==========================================
 -- TELEPORT FUNCTIONS
 -- ==========================================
 function TeleportToMysteryBox()
@@ -578,4 +611,4 @@ function TeleportToCoords(coordName)
     print("[Teleport] Teleported to:", coordName)
 end
 
-print("[Grondex Hub] main loaded — v1.8.4")
+print("[Grondex Hub] main loaded — v2.1.0")
