@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.5.1 (Perk ESP with Text)
+    Version: 2.5.3 (Triggerbot Wall Check)
     ============================================================
 --]]
 
@@ -425,7 +425,7 @@ task.spawn(function()
                     {name = "Speed Cola", color = Color3.fromRGB(0, 255, 0)},
                     {name = "Quick Revive", color = Color3.fromRGB(0, 150, 255)},
                     {name = "Double Tap Root Beer", color = Color3.fromRGB(255, 255, 0)},
-                    {name = "Mule Kick", color = Color3.fromRGB(150, 0, 255)}
+                    {name = "Mule Kick", color = Color3.fromRGB(0, 100, 0)}
                 }
 
                 for _, perk in ipairs(perkData) do
@@ -636,7 +636,7 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- TRIGGERBOT (AUTO-SHOOT)
+-- TRIGGERBOT (AUTO-SHOOT WITH WALL CHECK)
 -- ==========================================
 task.spawn(function()
     while task.wait(0.1) do
@@ -658,8 +658,19 @@ task.spawn(function()
                         if zHrp and zHum and zHum.Health > 0 then
                             local dist = (zHrp.Position - hrp.Position).Magnitude
                             if dist < shortestDist then
-                                shortestDist = dist
-                                closestZombie = zHrp
+                                -- WALL CHECK (RAYCAST)
+                                local rayOrigin = hrp.Position
+                                local rayDirection = (zHrp.Position - rayOrigin).Unit * dist
+                                local raycastParams = RaycastParams.new()
+                                raycastParams.FilterType = Enum.RaycastFilterType.Blacklist
+                                raycastParams.FilterDescendantsInstances = {char, zombie}
+
+                                local rayResult = Workspace:Raycast(rayOrigin, rayDirection, raycastParams)
+                                
+                                if not rayResult or rayResult.Instance:IsDescendantOf(zombie) then
+                                    shortestDist = dist
+                                    closestZombie = zHrp
+                                end
                             end
                         end
                     end
@@ -727,4 +738,4 @@ function TeleportToCoords(coordName)
     print("[Teleport] Teleported to:", coordName)
 end
 
-print("[Grondex Hub] main loaded — v2.5.1")
+print("[Grondex Hub] main loaded — v2.5.3")
