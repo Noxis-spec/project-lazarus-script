@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.8.3 (Smart Mystery Box & Teleports)
+    Version: 1.8.4 (Fixed Power Switch Teleport)
     ============================================================
 --]]
 
@@ -52,14 +52,22 @@ local Flags = _G.LazarusFlags
 -- TELEPORT COORDINATES (SCHOOL MAP)
 -- ==========================================
 local TeleportCoords = {
+    -- Рубильник (Power Switch)
+    School_Power       = Vector3.new(-4.60, 20.20, 89.54), 
+    
+    -- Папка (Апгрейд) и Ключ
     School_PaP         = Vector3.new(-55.10, 3.20, -34.70),
     School_PaPKey      = Vector3.new(-22.67, 20.20, 106.21),
+    
+    -- Машины перков
     School_QuickRevive = Vector3.new(-29.51, 3.20, -16.75),
     School_Juggernog   = Vector3.new(37.06, 3.20, -45.75),
     School_DoubleTap   = Vector3.new(36.04, 20.20, 39.62),
     School_MuleKick    = Vector3.new(-63.18, 20.20, -13.60),
     School_SpeedCola   = Vector3.new(-74.01, 20.20, 65.32),
-    School_Cassette    = Vector3.new(0, 0, 0), -- Сюда потом вставишь координаты
+    
+    -- Заглушка для кассеты (пока)
+    School_Cassette    = Vector3.new(0, 0, 0),
 }
 
 -- ==========================================
@@ -583,4 +591,4 @@ function TeleportToCoords(coordName)
     print("[Teleport] Teleported to:", coordName)
 end
 
-print("[Grondex Hub] main loaded — v1.8.3")
+print("[Grondex Hub] main loaded — v1.8.4")
