@@ -37,7 +37,6 @@ Copy the code below and paste it into your executor:
 loadstring(game:HttpGet("https://raw.githubusercontent.com/Noxis-spec/project-lazarus-script/main/loader.lua"))()
 ```
 
-markdown
 The loader will show a loading screen, then open the menu.
 
 ## Weapon Mods (Coming Later)
