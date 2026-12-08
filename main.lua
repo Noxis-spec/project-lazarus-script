@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.8.4 (Fixed Power Switch Teleport)
+    Version: 1.9.0 (Hybrid Teleports)
     ============================================================
 --]]
 
@@ -29,45 +29,36 @@ local AMMO_REFRESH = 0.2
 -- FLAGS
 -- ==========================================
 _G.LazarusFlags = _G.LazarusFlags or {
-    InstantKill = false,
-    InfAmmo     = false,
-    NoRecoil    = false,
-    FOVEnabled  = false,
-    FOVValue    = 70,
-    ZombieESP   = false,
-    BoxESP      = false,
-    PaPESP      = false,
-    Noclip      = false,
-    Speed       = false,
-    RainbowGun  = false,
-    QuickRevive = false,
-    DoubleTap   = false,
-    SpeedCola   = false,
-    Juggernog   = false,
-    MuleKick    = false,
+    InstantKill = false, InfAmmo = false, NoRecoil = false,
+    FOVEnabled = false, FOVValue = 70, ZombieESP = false,
+    BoxESP = false, PaPESP = false, Noclip = false,
+    Speed = false, RainbowGun = false, QuickRevive = false,
+    DoubleTap = false, SpeedCola = false, Juggernog = false, MuleKick = false,
 }
 local Flags = _G.LazarusFlags
 
 -- ==========================================
--- TELEPORT COORDINATES (SCHOOL MAP)
+-- TELEPORT COORDINATES (FALLBACKS & SCHOOL)
 -- ==========================================
 local TeleportCoords = {
-    -- Рубильник (Power Switch)
+    -- ШКОЛА (Жесткие координаты)
     School_Power       = Vector3.new(-4.60, 20.20, 89.54), 
-    
-    -- Папка (Апгрейд) и Ключ
     School_PaP         = Vector3.new(-55.10, 3.20, -34.70),
     School_PaPKey      = Vector3.new(-22.67, 20.20, 106.21),
-    
-    -- Машины перков
     School_QuickRevive = Vector3.new(-29.51, 3.20, -16.75),
     School_Juggernog   = Vector3.new(37.06, 3.20, -45.75),
     School_DoubleTap   = Vector3.new(36.04, 20.20, 39.62),
     School_MuleKick    = Vector3.new(-63.18, 20.20, -13.60),
     School_SpeedCola   = Vector3.new(-74.01, 20.20, 65.32),
     
-    -- Заглушка для кассеты (пока)
-    School_Cassette    = Vector3.new(0, 0, 0),
+    -- ЛАБА (Резервные координаты, если умный поиск не сработает)
+    Lab_Power          = Vector3.new(-29.79, -10.50, -406.69),
+    Lab_PaP            = Vector3.new(-1.83, -16.50, -100.98),
+    Lab_QuickRevive    = Vector3.new(-0.02, 3.50, -0.76),
+    Lab_DoubleTap      = Vector3.new(1.32, 3.50, -140.03),
+    Lab_MuleKick       = Vector3.new(-36.83, 3.75, -164.48),
+    Lab_Juggernog      = Vector3.new(18.30, -10.50, -219.60),
+    Lab_SpeedCola      = Vector3.new(15.61, 3.52, -66.54),
 }
 
 -- ==========================================
@@ -120,9 +111,7 @@ local function killReloadVars(tool)
             end
             if (v:IsA("NumberValue") or v:IsA("IntValue")) then
                 local n = v.Name:lower()
-                if n:find("reload") and not n:find("time") then
-                    v.Value = 0
-                end
+                if n:find("reload") and not n:find("time") then v.Value = 0 end
             end
         end
     end)
@@ -130,9 +119,7 @@ end
 
 local function scanChar(char)
     if not char or not Flags.InfAmmo then return end
-    for _, d in ipairs(char:GetDescendants()) do
-        hookAmmoValue(d)
-    end
+    for _, d in ipairs(char:GetDescendants()) do hookAmmoValue(d) end
     local tool = char:FindFirstChildOfClass("Tool")
     if tool then killReloadVars(tool) end
 end
@@ -160,9 +147,7 @@ local function scanWorkspace()
         for _, v in ipairs(Workspace:GetDescendants()) do
             if (v:IsA("IntValue") or v:IsA("NumberValue")) then
                 local n = v.Name:lower()
-                if n:find("ammo") or n:find("mag") or n:find("clip") then
-                    v.Value = MAX_AMMO
-                end
+                if n:find("ammo") or n:find("mag") or n:find("clip") then v.Value = MAX_AMMO end
             end
         end
     end)
@@ -176,20 +161,14 @@ player.CharacterAdded:Connect(function(char)
     task.wait(0.5)
     scanChar(char)
     char.ChildAdded:Connect(function(c)
-        if c:IsA("Tool") then
-            task.wait(0.3)
-            scanChar(char)
-        end
+        if c:IsA("Tool") then task.wait(0.3) scanChar(char) end
     end)
 end)
 
 if player.Character then
     scanChar(player.Character)
     player.Character.ChildAdded:Connect(function(c)
-        if c:IsA("Tool") then
-            task.wait(0.3)
-            scanChar(player.Character)
-        end
+        if c:IsA("Tool") then task.wait(0.3) scanChar(player.Character) end
     end)
 end
 
@@ -200,9 +179,7 @@ task.spawn(function()
         if char then
             local tool = char:FindFirstChildOfClass("Tool")
             if tool then
-                for _, d in ipairs(tool:GetDescendants()) do
-                    hookAmmoValue(d)
-                end
+                for _, d in ipairs(tool:GetDescendants()) do hookAmmoValue(d) end
                 killReloadVars(tool)
             end
         end
@@ -226,26 +203,18 @@ local originalFOV = Workspace.CurrentCamera.FieldOfView
 RunService.RenderStepped:Connect(function()
     local cam = Workspace.CurrentCamera
     if not cam then return end
-    if Flags.FOVEnabled then
-        pcall(function() cam.FieldOfView = Flags.FOVValue end)
-    else
-        pcall(function() cam.FieldOfView = originalFOV end)
-    end
+    if Flags.FOVEnabled then pcall(function() cam.FieldOfView = Flags.FOVValue end)
+    else pcall(function() cam.FieldOfView = originalFOV end) end
 end)
 
 RunService.RenderStepped:Connect(function()
     local char = player.Character
     if not char then return end
-
     local hum = char:FindFirstChildOfClass("Humanoid")
     if hum then
-        if Flags.Speed and hum.WalkSpeed ~= 60 then
-            hum.WalkSpeed = 60
-        elseif not Flags.Speed and hum.WalkSpeed ~= 16 then
-            hum.WalkSpeed = 16
-        end
+        if Flags.Speed and hum.WalkSpeed ~= 60 then hum.WalkSpeed = 60
+        elseif not Flags.Speed and hum.WalkSpeed ~= 16 then hum.WalkSpeed = 16 end
     end
-
     if Flags.Noclip then
         for _, p in ipairs(char:GetDescendants()) do
             if p:IsA("BasePart") then p.CanCollide = false end
@@ -257,20 +226,16 @@ end)
 -- ESP LOGIC
 -- ==========================================
 local zombieCache = {}
-
 local function applyZombieESP(model)
     if zombieCache[model] then return end
     if not model:IsA("Model") then return end
     if Players:GetPlayerFromCharacter(model) then return end
     if not model:FindFirstChildOfClass("Humanoid") then return end
     local hl = Instance.new("Highlight")
-    hl.FillColor = ZOMBIE_ESP_COLOR
-    hl.OutlineColor = ZOMBIE_ESP_COLOR
-    hl.FillTransparency = 1
-    hl.OutlineTransparency = 0
+    hl.FillColor = ZOMBIE_ESP_COLOR; hl.OutlineColor = ZOMBIE_ESP_COLOR
+    hl.FillTransparency = 1; hl.OutlineTransparency = 0
     hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-    hl.Adornee = model
-    hl.Parent = game:GetService("CoreGui")
+    hl.Adornee = model; hl.Parent = game:GetService("CoreGui")
     zombieCache[model] = hl
 end
 
@@ -301,12 +266,9 @@ task.spawn(function()
 end)
 
 local boxHighlight = nil
-
 local function findActiveBox()
     for _, v in ipairs(Workspace:GetDescendants()) do
-        if v:IsA("Model") and v.Name == "MysteryBox" then
-            return v
-        end
+        if v:IsA("Model") and v.Name == "MysteryBox" then return v end
     end
     return nil
 end
@@ -322,13 +284,10 @@ task.spawn(function()
             if not boxHighlight or boxHighlight.Adornee ~= box then
                 if boxHighlight then boxHighlight:Destroy() end
                 boxHighlight = Instance.new("Highlight")
-                boxHighlight.FillColor = BOX_ESP_COLOR
-                boxHighlight.OutlineColor = BOX_ESP_COLOR
-                boxHighlight.FillTransparency = 1
-                boxHighlight.OutlineTransparency = 0
+                boxHighlight.FillColor = BOX_ESP_COLOR; boxHighlight.OutlineColor = BOX_ESP_COLOR
+                boxHighlight.FillTransparency = 1; boxHighlight.OutlineTransparency = 0
                 boxHighlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                boxHighlight.Adornee = box
-                boxHighlight.Parent = game:GetService("CoreGui")
+                boxHighlight.Adornee = box; boxHighlight.Parent = game:GetService("CoreGui")
             end
             boxHighlight.Enabled = true
         else
@@ -338,7 +297,6 @@ task.spawn(function()
 end)
 
 local papHighlight = nil
-
 local function findActivePaP()
     for _, v in ipairs(Workspace:GetDescendants()) do
         if v:IsA("Model") then
@@ -362,13 +320,10 @@ task.spawn(function()
             if not papHighlight or papHighlight.Adornee ~= pap then
                 if papHighlight then papHighlight:Destroy() end
                 papHighlight = Instance.new("Highlight")
-                papHighlight.FillColor = PAP_ESP_COLOR
-                papHighlight.OutlineColor = PAP_ESP_COLOR
-                papHighlight.FillTransparency = 1
-                papHighlight.OutlineTransparency = 0
+                papHighlight.FillColor = PAP_ESP_COLOR; papHighlight.OutlineColor = PAP_ESP_COLOR
+                papHighlight.FillTransparency = 1; papHighlight.OutlineTransparency = 0
                 papHighlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                papHighlight.Adornee = pap
-                papHighlight.Parent = game:GetService("CoreGui")
+                papHighlight.Adornee = pap; papHighlight.Parent = game:GetService("CoreGui")
             end
             papHighlight.Enabled = true
         else
@@ -378,7 +333,7 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- RAINBOW GUN
+-- RAINBOW GUN & NO RECOIL
 -- ==========================================
 task.spawn(function()
     while task.wait(0.1) do
@@ -387,13 +342,10 @@ task.spawn(function()
             if char then
                 local tool = char:FindFirstChildOfClass("Tool")
                 if tool then
-                    local hue = tick() % 5 / 5
-                    local color = Color3.fromHSV(hue, 1, 1)
+                    local color = Color3.fromHSV(tick() % 5 / 5, 1, 1)
                     pcall(function()
                         for _, d in ipairs(tool:GetDescendants()) do
-                            if d:IsA("BasePart") then
-                                d.Color = color
-                            end
+                            if d:IsA("BasePart") then d.Color = color end
                         end
                     end)
                 end
@@ -402,18 +354,13 @@ task.spawn(function()
     end
 end)
 
--- ==========================================
--- NO RECOIL HOOK
--- ==========================================
 if hookmetamethod and checkcaller then
     local old
     old = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
         if not checkcaller() and key == "CFrame" and self == workspace.CurrentCamera and Flags.NoRecoil then
             local cur = workspace.CurrentCamera.CFrame
             local diff = (value.Position - cur.Position).Magnitude
-            if diff < 0.01 then
-                return
-            end
+            if diff < 0.01 then return end
         end
         return old(self, key, value)
     end))
@@ -431,22 +378,12 @@ local PerkImages = {
 }
 
 local function FixPerkOrder(perksBar)
-    local correctOrder = {
-        ["Quick Revive"] = 1,
-        ["Double Tap Root Beer"] = 2,
-        ["Speed Cola"] = 3,
-        ["Juggernog"] = 4,
-        ["Mule Kick"] = 5
-    }
-
+    local correctOrder = { ["Quick Revive"] = 1, ["Double Tap Root Beer"] = 2, ["Speed Cola"] = 3, ["Juggernog"] = 4, ["Mule Kick"] = 5 }
     for _, child in pairs(perksBar:GetChildren()) do
         if child:IsA("Frame") and child:FindFirstChild("Icon") then
             local name = child.Name
-            if correctOrder[name] then
-                child.LayoutOrder = correctOrder[name]
-            else
-                child.LayoutOrder = 10 
-            end
+            if correctOrder[name] then child.LayoutOrder = correctOrder[name]
+            else child.LayoutOrder = 10 end
         end
     end
 end
@@ -455,7 +392,6 @@ local function ToggleFakePerk(perkName, state)
     local playerGui = player:FindFirstChild("PlayerGui")
     local backpack = player:FindFirstChild("Backpack")
     if not playerGui or not backpack then return end
-
     local HUD = playerGui:FindFirstChild("HUD")
     if not HUD then return end
     local perksBar = HUD:FindFirstChild("PerksBar")
@@ -471,68 +407,42 @@ local function ToggleFakePerk(perkName, state)
     if state then
         if not backpackPerks:FindFirstChild(perkName) then
             local bool = Instance.new("BoolValue")
-            bool.Name = perkName
-            bool.Value = true
-            bool.Parent = backpackPerks
+            bool.Name = perkName; bool.Value = true; bool.Parent = backpackPerks
         end
-
         if not perksBar:FindFirstChild(perkName) then
             local imageId = PerkImages[perkName] or "rbxassetid://0"
-            
             local template = nil
             for _, child in pairs(perksBar:GetChildren()) do
-                if child:IsA("Frame") and child:FindFirstChild("Icon") then
-                    template = child
-                    break
-                end
+                if child:IsA("Frame") and child:FindFirstChild("Icon") then template = child; break end
             end
-
             local newPerk
             if template then
-                newPerk = template:Clone()
-                newPerk.Name = perkName
+                newPerk = template:Clone(); newPerk.Name = perkName
                 newPerk:FindFirstChild("Icon").Image = imageId
             else
-                newPerk = Instance.new("Frame")
-                newPerk.Name = perkName
-                newPerk.Size = UDim2.new(0, 45, 0, 45) 
-                newPerk.BackgroundTransparency = 1
-                
+                newPerk = Instance.new("Frame"); newPerk.Name = perkName
+                newPerk.Size = UDim2.new(0, 45, 0, 45); newPerk.BackgroundTransparency = 1
                 local icon = Instance.new("ImageLabel")
-                icon.Name = "Icon"
-                icon.Size = UDim2.new(1, 0, 1, 0)
-                icon.BackgroundTransparency = 1
-                icon.Image = imageId
-                icon.Parent = newPerk
+                icon.Name = "Icon"; icon.Size = UDim2.new(1, 0, 1, 0)
+                icon.BackgroundTransparency = 1; icon.Image = imageId; icon.Parent = newPerk
             end
-            
             newPerk.Parent = perksBar
         end
     else
         local bool = backpackPerks:FindFirstChild(perkName)
         if bool then bool:Destroy() end
-
         local iconFrame = perksBar:FindFirstChild(perkName)
         if iconFrame then iconFrame:Destroy() end
     end
-    
     task.wait(0.1)
     FixPerkOrder(perksBar)
 end
 
-local PerkFlagsMap = {
-    ["Quick Revive"] = "QuickRevive",
-    ["Double Tap Root Beer"] = "DoubleTap",
-    ["Speed Cola"] = "SpeedCola",
-    ["Juggernog"] = "Juggernog",
-    ["Mule Kick"] = "MuleKick"
-}
-
+local PerkFlagsMap = { ["Quick Revive"] = "QuickRevive", ["Double Tap Root Beer"] = "DoubleTap", ["Speed Cola"] = "SpeedCola", ["Juggernog"] = "Juggernog", ["Mule Kick"] = "MuleKick" }
 task.spawn(function()
     while task.wait(0.5) do
         for perkName, flagName in pairs(PerkFlagsMap) do
-            local isEnabled = Flags[flagName]
-            ToggleFakePerk(perkName, isEnabled)
+            ToggleFakePerk(perkName, Flags[flagName])
         end
     end
 end)
@@ -541,7 +451,47 @@ end)
 -- TELEPORT FUNCTIONS
 -- ==========================================
 
--- Умный телепорт к ящику (ищет его сам и встает на 4 стада впереди)
+-- Умный телепорт для Лабы
+local function SmartTeleport(keywords, fallbackCoords)
+    local char = player.Character
+    if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+
+    local target = nil
+    for _, v in ipairs(Workspace:GetDescendants()) do
+        if v:IsA("Model") or v:IsA("BasePart") then
+            local nameLower = v.Name:lower()
+            for _, keyword in ipairs(keywords) do
+                if nameLower:find(keyword:lower()) then target = v; break end
+            end
+            if target then break end
+        end
+    end
+
+    if target then
+        local part = target:FindFirstChildWhichIsA("BasePart") or target
+        hrp.CFrame = CFrame.new(part.Position + Vector3.new(0, 3, 0))
+        print("[Teleport] Smart found:", target.Name)
+        return
+    end
+
+    if fallbackCoords then
+        hrp.CFrame = CFrame.new(fallbackCoords + Vector3.new(0, 3, 0))
+        print("[Teleport] Fallback used for:", keywords[1])
+    end
+end
+
+-- Функции для Лабы
+function TPG_Lab_QuickRevive() SmartTeleport({"Quick Revive", "QuickRevive"}, TeleportCoords.Lab_QuickRevive) end
+function TPG_Lab_Juggernog() SmartTeleport({"Juggernog", "Jugg"}, TeleportCoords.Lab_Juggernog) end
+function TPG_Lab_SpeedCola() SmartTeleport({"Speed Cola", "SpeedCola"}, TeleportCoords.Lab_SpeedCola) end
+function TPG_Lab_DoubleTap() SmartTeleport({"Double Tap", "DoubleTap"}, TeleportCoords.Lab_DoubleTap) end
+function TPG_Lab_MuleKick() SmartTeleport({"Mule Kick", "MuleKick"}, TeleportCoords.Lab_MuleKick) end
+function TPG_Lab_PaP() SmartTeleport({"Pack-a-Punch", "PackAPunch", "PaP"}, TeleportCoords.Lab_PaP) end
+function TPG_Lab_Power() SmartTeleport({"Power", "Switch", "Breaker"}, TeleportCoords.Lab_Power) end
+
+-- Умный телепорт для ящика
 function TeleportToMysteryBox()
     local char = player.Character
     if not char then return end
@@ -550,45 +500,28 @@ function TeleportToMysteryBox()
 
     local targetBox = nil
     for _, v in ipairs(Workspace:GetDescendants()) do
-        if v:IsA("Model") and v.Name:find("MysteryBox") then
-            targetBox = v
-            break
-        end
+        if v:IsA("Model") and v.Name:find("MysteryBox") then targetBox = v; break end
     end
 
     if targetBox then
-        local boxPart = targetBox:FindFirstChildWhichIsA("BasePart")
-        if boxPart then
-            local forwardOffset = boxPart.CFrame.LookVector * 4
-            local targetPos = boxPart.Position + forwardOffset
-            hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, 3, 0))
-            print("[Teleport] Teleported to Mystery Box (Smart)")
+        local part = targetBox:FindFirstChildWhichIsA("BasePart")
+        if part then
+            hrp.CFrame = CFrame.new(part.Position + part.CFrame.LookVector * 4 + Vector3.new(0, 3, 0))
+            print("[Teleport] Teleported to Mystery Box")
         end
-    else
-        warn("[Teleport] Mystery Box not found in Workspace!")
     end
 end
 
--- Статичные телепорты по координатам
+-- Жесткие телепорты для Школы
 function TeleportToCoords(coordName)
-    if coordName == "School_MysteryBox" then
-        TeleportToMysteryBox()
-        return
-    end
-    
+    if coordName == "School_MysteryBox" then TeleportToMysteryBox(); return end
     local targetPos = TeleportCoords[coordName]
-    if not targetPos then 
-        warn("[Teleport] Coordinates not found for:", coordName)
-        return 
-    end
-
+    if not targetPos then return end
     local char = player.Character
     if not char then return end
     local hrp = char:FindFirstChild("HumanoidRootPart")
     if not hrp then return end
-
     hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, 3, 0))
-    print("[Teleport] Teleported to:", coordName)
 end
 
-print("[Grondex Hub] main loaded — v1.8.4")
+print("[Grondex Hub] main loaded — v1.9.0")
