@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.5.2 (Full Info)
+    Version: 2.6.0 (Kill All)
     ============================================================
 --]]
 
@@ -29,7 +29,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
     PaPESP = false, PerkESP = false, Noclip = false, Speed = false,
     RainbowGun = false, QuickRevive = false, DoubleTap = false,
     SpeedCola = false, Juggernog = false, MuleKick = false,
-    DoublePoints = false, Triggerbot = false,
+    DoublePoints = false, Triggerbot = false, KillAll = false,
 }
 local Flags = _G.LazarusFlags
 
@@ -40,6 +40,7 @@ local MainTab = Window:Tab({ Title = "Main", Icon = "home" })
 
 MainTab:Toggle({ Title = "Instant Kill", Desc = "Zombies die from one bullet", Icon = "sword", Value = false, Callback = function(state) Flags.InstantKill = state end })
 MainTab:Toggle({ Title = "Triggerbot", Desc = "Automatically aims and shoots", Icon = "target", Value = false, Callback = function(state) Flags.Triggerbot = state end })
+MainTab:Toggle({ Title = "Kill All Zombies", Desc = "Instantly kills all zombies on map", Icon = "skull", Value = false, Callback = function(state) Flags.KillAll = state end })
 MainTab:Toggle({ Title = "Double Points", Desc = "Tries to multiply points", Icon = "star", Value = false, Callback = function(state) Flags.DoublePoints = state end })
 MainTab:Toggle({ Title = "Infinite Ammo", Desc = "Magazine always full", Icon = "package", Value = false, Callback = function(state) Flags.InfAmmo = state end })
 MainTab:Toggle({ Title = "No Recoil", Desc = "Camera stays stable", Icon = "crosshair", Value = false, Callback = function(state) Flags.NoRecoil = state end })
@@ -110,7 +111,7 @@ MiscTab:Button({ Title = "Unload Script", Desc = "Turns off everything and close
 end })
 
 -- ==========================================
--- CREDITS TAB (Полная информация)
+-- CREDITS TAB
 -- ==========================================
 local CreditsTab = Window:Tab({ Title = "Credits", Icon = "users" })
 
@@ -125,22 +126,22 @@ CreditsTab:Divider()
 CreditsTab:Paragraph({ Title = "Special Thanks", Desc = "WindUI by Footagesus\nRoblox Lua community" })
 
 -- ==========================================
--- ABOUT TAB (Полная информация)
+-- ABOUT TAB
 -- ==========================================
 local AboutTab = Window:Tab({ Title = "About", Icon = "info" })
 
 AboutTab:Paragraph({ Title = "About Grondex Hub", Desc = "All-in-one script for Project Lazarus: ZOMBIES. Built to make the game more fun and less grindy. Works on mobile and PC." })
 AboutTab:Divider()
-AboutTab:Paragraph({ Title = "Version", Desc = "2.5.2" })
+AboutTab:Paragraph({ Title = "Version", Desc = "2.6.0" })
 AboutTab:Paragraph({ Title = "Author", Desc = "Noxis-spec" })
 AboutTab:Paragraph({ Title = "Repository", Desc = "github.com/Noxis-spec/project-lazarus-script" })
 AboutTab:Paragraph({ Title = "Tested On", Desc = "Arceus X Neo, Delta, Xeno" })
 AboutTab:Paragraph({ Title = "Requirements", Desc = "Executor with hookmetamethod, getrawmetatable, getreg support." })
 AboutTab:Divider()
-AboutTab:Paragraph({ Title = "Features", Desc = "Instant Kill, Triggerbot, Double Points, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Perk ESP, Speed, Noclip, Visual Perks, Teleports, Keybinds" })
+AboutTab:Paragraph({ Title = "Features", Desc = "Instant Kill, Triggerbot, Kill All, Double Points, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Perk ESP, Speed, Noclip, Visual Perks, Teleports, Keybinds" })
 AboutTab:Divider()
 AboutTab:Paragraph({ Title = "Warning", Desc = "Using this script violates Roblox Terms of Service. Use on alternate accounts only. The author is not responsible for any bans." })
 AboutTab:Divider()
 AboutTab:Paragraph({ Title = "License", Desc = "Free to use, modify and redistribute. Attribution appreciated but not required." })
 
-print("[Grondex Hub] UI loaded — v2.5.2")
+print("[Grondex Hub] UI loaded — v2.6.0")
