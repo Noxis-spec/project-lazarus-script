@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.4.0 (Added Visual Perks & Direct Effects)
+    Version: 1.5.0 (Aggressive Juggernog Test)
 
     WHAT THIS FILE DOES:
       Reads flags from _G.LazarusFlags (set by ui.lua) and
@@ -391,7 +391,7 @@ if hookmetamethod and checkcaller then
 end
 
 -- ==========================================
--- NEW SECTION: VISUAL PERKS
+-- VISUAL PERKS
 -- ==========================================
 
 local PerkImages = {
@@ -510,58 +510,40 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- DIRECT EFFECTS (TEST)
+-- AGGRESSIVE JUGGERNOG (GOD MODE TEST)
 -- ==========================================
-task.spawn(function()
-    while task.wait(0.5) do
-        local char = player.Character
-        if not char then continue end
-        
-        local hum = char:FindFirstChildOfClass("Humanoid")
-        local backpack = player:FindFirstChild("Backpack")
-
-        -- 1. JUGGERNOG
-        if hum then
-            if Flags.Juggernog then
-                if hum.MaxHealth ~= 200 then
-                    hum.MaxHealth = 200
-                end
-                if hum.Health < 200 and hum.Health > 0 then
-                    hum.Health = 200
-                end
-            else
-                if hum.MaxHealth ~= 100 then
-                    hum.MaxHealth = 100
-                end
-            end
-        end
-
-        -- 2. MULE KICK
-        if backpack then
-            if Flags.MuleKick then
-                if backpack.MaxTools ~= 3 then
-                    pcall(function() backpack.MaxTools = 3 end)
-                end
-            else
-                if backpack.MaxTools ~= 2 then
-                    pcall(function() backpack.MaxTools = 2 end)
-                end
-            end
-        end
-    end
-end)
-
--- 3. HEALTH HOOK
 if hookmetamethod and checkcaller then
     local old
     old = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
-        if not checkcaller() and self:IsA("Humanoid") and self.Parent == player.Character then
-            if key == "MaxHealth" and Flags.Juggernog and value < 200 then
-                return
+        if not checkcaller() and self:IsA("Humanoid") and Flags.Juggernog then
+            if self.Parent == player.Character then
+                if key == "MaxHealth" and value < 200 then
+                    return
+                end
+                if key == "Health" and value <= 0 then
+                    return
+                end
             end
         end
         return old(self, key, value)
     end))
 end
 
-print("[Grondex Hub] main loaded — v1.4.0")
+task.spawn(function()
+    while task.wait(0.1) do
+        local char = player.Character
+        if char then
+            local hum = char:FindFirstChildOfClass("Humanoid")
+            if hum and Flags.Juggernog then
+                if hum.MaxHealth ~= 200 then
+                    hum.MaxHealth = 200
+                end
+                if hum.Health < 200 then
+                    hum.Health = 200
+                end
+            end
+        end
+    end
+end)
+
+print("[Grondex Hub] main loaded — v1.5.0")
