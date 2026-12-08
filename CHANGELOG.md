@@ -4,25 +4,52 @@ All notable changes to this project are documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
-## [1.8.0] — 2026-12-08
+## [2.3.2] — 2026-12-08
 
 ### Added
-- **Teleports Tab**: New UI tab dedicated to fast travel.
-  - Teleport to Mystery Box
-  - Teleport to Pack-a-Punch
-  - Teleport to Power Switch
-  - Teleport to all Perk machines (Juggernog, Speed Cola, Double Tap, Quick Revive, Mule Kick)
-- **Visual Perks System**: Added a new "Perks" tab to display fake perk icons in the HUD.
-  - Added image IDs for all 5 classic perks (Quick Revive, Double Tap, Speed Cola, Juggernog, Mule Kick).
-  - Logic to automatically clone the UI layout and sort icons (`LayoutOrder`) to match the original game.
+- **Double Points**: New toggle in the Main tab that tries to multiply the points earned by the player. (Renamed from "Fake Double Points" as the hack appears to work locally).
+- Added `DoublePoints` to the global flags table.
+- Added `KillAura` flag preparation (coming in a future update).
 
 ### Changed
-- `ui.lua` — Reorganized tabs to accommodate the new Teleports and Perks sections. Version bumped to 1.8.0.
-- `main.lua` — Cleaned up experimental code. Added robust teleport functions (`TeleportTo` and `TeleportToPower`).
+- Moved the **Double Points** toggle from the `Misc` tab to the `Main` tab for easier access (under Instant Kill).
+- Updated UI to reflect the new location and English-only comments.
 
 ### Removed
-- Removed experimental "Auto-Buy Perk" feature (via `ProximityPrompt`) as the game server rejects purchases made via teleport or from a distance.
-- Removed "Aggressive Juggernog" (God Mode) logic because the game server strictly controls player health and blocks client-side modifications. 
+- **Fake Nuclear Bomb**: Removed the experimental nuke feature as it did not work (server-side validation blocked it). 
+- **Lab (Research) Teleports**: Temporarily removed all Lab coordinates and the "Research" section from the UI due to persistent nil value errors and Smart Teleport bugs. (To be re-added in a future update).
+- Removed all Russian comments from the source code for a cleaner look.
+
+## [2.3.0] — 2026-12-08
+
+### Added
+- **Fake Nuclear Bomb**: Experimental feature that tries to kill all zombies via `ClientDiff` (Failed).
+- **Fake Double Points**: Experimental feature trying to multiply points via `ClientDiff` (Success).
+- **Kill Aura**: Added flag preparation (Not implemented yet).
+
+### Changed
+- Refactored code to support new experimental features.
+- Updated version display in the About tab.
+
+## [1.8.4] — 2026-12-08
+
+### Added
+- **Teleports Tab (School Only)**: New UI tab dedicated to fast travel on the Graduation map.
+  - Power Switch
+  - Pack-a-Punch & Key
+  - All 5 Perk machines
+  - Mystery Box (Smart search)
+- **Visual Perks System**: Added a new "Perks" tab to display fake perk icons in the HUD.
+  - Added IDs for all 5 classic perks.
+  - Logic to automatically sort icons (LayoutOrder).
+
+### Changed
+- `ui.lua` — Reorganized tabs to accommodate the new Teleports and Perks sections.
+- `main.lua` — Cleaned up experimental code. Added robust teleport functions.
+
+### Removed
+- Removed experimental "Auto-Buy Perk" feature (Server rejects it).
+- Removed "Aggressive Juggernog" (God Mode) logic (Server blocks client health modification).
 - Removed direct server-side perk effects (Juggernog/Mule Kick) as they cannot be forced purely from the client.
 
 ## [1.3.0] — 2026-09-15
@@ -108,7 +135,7 @@ Versions follow MAJOR.MINOR.PATCH:
 - MINOR — new features, backwards compatible
 - PATCH — small bug fixes
 
-Example: 1.8.0
+Example: 2.3.2
 
 ## Types of Changes
 
