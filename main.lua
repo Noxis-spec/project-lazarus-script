@@ -30,7 +30,7 @@ local ESP_REFRESH  = 1
 local AMMO_REFRESH = 0.2
 
 -- ==========================================
--- ФЛАГИ
+-- FLAGS
 -- ==========================================
 _G.LazarusFlags = _G.LazarusFlags or {
     InstantKill = false,
@@ -44,7 +44,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
     Noclip      = false,
     Speed       = false,
     RainbowGun  = false,
-    -- Флаги для перков
+    -- Perk Flags
     QuickRevive = false,
     DoubleTap   = false,
     SpeedCola   = false,
@@ -391,7 +391,7 @@ if hookmetamethod and checkcaller then
 end
 
 -- ==========================================
--- НОВАЯ СЕКЦИЯ: ВИЗУАЛЬНЫЕ ПЕРКИ
+-- NEW SECTION: VISUAL PERKS
 -- ==========================================
 
 local PerkImages = {
@@ -510,7 +510,7 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- ПРЯМОЕ ВОЗДЕЙСТВИЕ (ТЕСТ)
+-- DIRECT EFFECTS (TEST)
 -- ==========================================
 task.spawn(function()
     while task.wait(0.5) do
@@ -551,7 +551,7 @@ task.spawn(function()
     end
 end)
 
--- 3. ХУК НА ЗДОРОВЬЕ
+-- 3. HEALTH HOOK
 if hookmetamethod and checkcaller then
     local old
     old = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
