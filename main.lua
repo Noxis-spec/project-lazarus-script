@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.8.5 (Added Lab Coordinates)
+    Version: 1.8.4 (Stable School Release)
     ============================================================
 --]]
 
@@ -49,10 +49,9 @@ _G.LazarusFlags = _G.LazarusFlags or {
 local Flags = _G.LazarusFlags
 
 -- ==========================================
--- TELEPORT COORDINATES
+-- TELEPORT COORDINATES (SCHOOL ONLY)
 -- ==========================================
 local TeleportCoords = {
-    -- ШКОЛА (GRADUATION)
     School_Power       = Vector3.new(-4.60, 20.20, 89.54), 
     School_PaP         = Vector3.new(-55.10, 3.20, -34.70),
     School_PaPKey      = Vector3.new(-22.67, 20.20, 106.21),
@@ -62,15 +61,6 @@ local TeleportCoords = {
     School_MuleKick    = Vector3.new(-63.18, 20.20, -13.60),
     School_SpeedCola   = Vector3.new(-74.01, 20.20, 65.32),
     School_Cassette    = Vector3.new(0, 0, 0),
-
-    -- ЛАБА (RESEARCH)
-    Lab_Power          = Vector3.new(-29.79, -10.50, -406.69),
-    Lab_QuickRevive    = Vector3.new(-0.02, 3.50, -0.76),
-    Lab_DoubleTap      = Vector3.new(1.32, 3.50, -140.03),
-    Lab_MuleKick       = Vector3.new(-36.83, 3.75, -164.48),
-    Lab_Juggernog      = Vector3.new(18.30, -10.50, -219.60),
-    Lab_SpeedCola      = Vector3.new(15.61, 3.52, -66.54),
-    Lab_PaP            = Vector3.new(-1.83, -16.50, -100.98),
 }
 
 -- ==========================================
@@ -568,7 +558,7 @@ function TeleportToMysteryBox()
 end
 
 function TeleportToCoords(coordName)
-    if coordName == "School_MysteryBox" or coordName == "Lab_MysteryBox" then
+    if coordName == "School_MysteryBox" then
         TeleportToMysteryBox()
         return
     end
@@ -588,4 +578,4 @@ function TeleportToCoords(coordName)
     print("[Teleport] Teleported to:", coordName)
 end
 
-print("[Grondex Hub] main loaded — v1.8.5")
+print("[Grondex Hub] main loaded — v1.8.4")
