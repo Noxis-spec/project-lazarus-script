@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.7.0 (GC Ammo Test)
+    Version: 2.8.0 (Bypass & GC Ammo)
     ============================================================
 --]]
 
@@ -12,12 +12,13 @@ if not game:IsLoaded() then game.Loaded:Wait() end
 
 local Players    = game:GetService("Players")
 local Workspace  = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local VirtualInputManager = game:GetService("VirtualInputManager")
 local player     = Players.LocalPlayer
 
 local ONE_SHOT_DMG = 999999
-local MAX_AMMO     = 67 -- Они фиксируют на 67, чтобы не было багов
+local MAX_AMMO     = 67 -- Фиксируем на 67 как в том скрипте
 
 local ZOMBIE_ESP_COLOR = Color3.fromRGB(255, 0, 0)
 local BOX_ESP_COLOR    = Color3.fromRGB(255, 255, 255)
@@ -65,28 +66,48 @@ local TeleportCoords = {
 }
 
 -- ==========================================
--- CORE LOGIC
+-- BYPASS & HOOKS
 -- ==========================================
-local mt = getrawmetatable and getrawmetatable(game)
-if mt then
-    local oldNamecall = mt.__namecall
-    setreadonly(mt, false)
-    mt.__namecall = newcclosure(function(self, ...)
-        local method = getnamecallmethod()
-        if method == "FireServer" and self.Name == "Damage" and Flags.InstantKill then
-            local args = {...}
-            if type(args[1]) == "table" and args[1]["Damage"] ~= nil then
-                args[1]["Damage"] = ONE_SHOT_DMG
-                return oldNamecall(self, unpack(args))
+-- Хук на Namecall для блокировки античита и подмены данных
+local oldNamecall
+oldNamecall = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
+    local method = getnamecallmethod()
+    local args = {...}
+    
+    -- Блокируем проверки античита
+    if self.Name == "SendData" and (method == "FireServer" or method == "fireServer") then
+        local eventName = args[1]
+        if type(eventName) == "string" then
+            if eventName == "AC Tamper" or eventName == "MemCheck" or eventName == "ZombieBox" or eventName == "ESP" then
+                return -- Игнорируем проверку
             end
         end
-        return oldNamecall(self, ...)
-    end)
-    setreadonly(mt, true)
-end
+    end
+
+    -- Instant Kill
+    if self.Name == "Damage" and (method == "FireServer" or method == "fireServer") and Flags.InstantKill then
+        if type(args[1]) == "table" and args[1]["Damage"] ~= nil then
+            args[1]["Damage"] = ONE_SHOT_DMG
+            return oldNamecall(self, unpack(args))
+        end
+    end
+    
+    return oldNamecall(self, ...)
+end))
+
+-- Хук на NewIndex для блокировки сброса скорости
+local oldNewIndex
+oldNewIndex = hookmetamethod(game, "__newindex", newcclosure(function(self, idx, val)
+    if not checkcaller() and self:IsA("Humanoid") then
+        if idx == "WalkSpeed" and Flags.Speed then
+            return oldNewIndex(self, idx, 60)
+        end
+    end
+    return oldNewIndex(self, idx, val)
+end))
 
 -- ==========================================
--- GC SCAN (НОВАЯ СИСТЕМА ПАТРОНОВ)
+-- GC SCAN (ПАТРОНЫ)
 -- ==========================================
 local activeWeaponTable = nil
 local ammoUpvalues = {}
@@ -106,19 +127,16 @@ local function scanAndModifyGC()
                     local ok, name, val = pcall(debug.getupvalue, f, i)
                     if not ok or not name then break end
                     
-                    -- Ищем таблицу оружия
                     if type(val) == "table" and val.WeaponName and (val.FireTime or val.Semi ~= nil) then
                         activeWeaponTable = val
                     end
                     
-                    -- Запоминаем переменные патронов
                     if name == "Ammo" then
                         table.insert(tempAmmoUpvalues, {func = f, index = i})
                     elseif name == "MagSize" then
                         table.insert(tempAmmoUpvalues, {func = f, index = i})
                     end
                     
-                    -- Сразу ставим 67, если включено
                     if Flags.InfAmmo then
                         if name == "Ammo" then pcall(debug.setupvalue, f, i, MAX_AMMO) end
                         if name == "MagSize" then pcall(debug.setupvalue, f, i, MAX_AMMO) end
@@ -133,7 +151,6 @@ local function scanAndModifyGC()
     end
 end
 
--- Цикл, который держит патроны на 67 каждый кадр
 RunService.RenderStepped:Connect(function()
     if Flags.InfAmmo then
         if activeWeaponTable then
@@ -146,7 +163,6 @@ RunService.RenderStepped:Connect(function()
     end
 end)
 
--- Сканер запускается раз в 0.3 сек
 task.spawn(function()
     while task.wait(0.3) do
         if Flags.InfAmmo then
@@ -176,7 +192,7 @@ RunService.RenderStepped:Connect(function()
 
     local hum = char:FindFirstChildOfClass("Humanoid")
     if hum then
-        if Flags.Speed and hum.WalkSpeed ~= 60 then
+        if Flags.Speed then
             hum.WalkSpeed = 60
         elseif not Flags.Speed and hum.WalkSpeed ~= 16 then
             hum.WalkSpeed = 16
@@ -322,4 +338,4 @@ task.spawn(function()
     end
 end)
 
-print("[Grondex Hub] main loaded — v2.7.0")
+print("[Grondex Hub] main loaded — v2.8.0")
