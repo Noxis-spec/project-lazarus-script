@@ -4,12 +4,12 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.2.1 (Removed spinning animation)
+    Version: 1.3.0 (IMBA EDITION)
 
     WHAT THIS FILE DOES:
-      1. Shows an animated loading screen
-      2. Fetches main.lua (cheat logic)
-      3. Fetches ui.lua (WindUI menu)
+      1. Shows an animated loading screen (with real progress)
+      2. Checks for internet connection
+      3. Fetches main.lua and ui.lua
       4. Runs both files in order
     ============================================================
 --]]
@@ -20,7 +20,7 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local player  = Players.LocalPlayer
 
-local VERSION = "1.2.1"
+local VERSION = "2.4.1" -- Теперь совпадает с версией хаба
 local BASE = "https://raw.githubusercontent.com/Noxis-spec/project-lazarus-script/main/"
 
 -- ============================================================
@@ -33,19 +33,19 @@ gui.IgnoreGuiInset = true
 gui.DisplayOrder = 999
 gui.Parent = player:WaitForChild("PlayerGui")
 
--- Background with gradient
+-- Background
 local bg = Instance.new("Frame")
 bg.Size = UDim2.new(1, 0, 1, 0)
-bg.BackgroundColor3 = Color3.fromRGB(8, 6, 10)
+bg.BackgroundColor3 = Color3.fromRGB(10, 8, 12)
 bg.BackgroundTransparency = 1
 bg.BorderSizePixel = 0
 bg.Parent = gui
 
 local gradient = Instance.new("UIGradient")
 gradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(50, 0, 0)),
-    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(8, 6, 10)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 0, 0)),
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(40, 0, 0)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(10, 8, 12)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 0, 0)),
 })
 gradient.Rotation = 45
 gradient.Parent = bg
@@ -57,7 +57,7 @@ container.Position = UDim2.new(0.5, -180, 0.5, -160)
 container.BackgroundTransparency = 1
 container.Parent = bg
 
--- Logo circle
+-- Logo
 local logoBg = Instance.new("Frame")
 logoBg.Size = UDim2.new(0, 70, 0, 70)
 logoBg.Position = UDim2.new(0.5, -35, 0, 0)
@@ -108,7 +108,7 @@ subtitle.TextSize = 13
 subtitle.Font = Enum.Font.Gotham
 subtitle.Parent = container
 
--- Circular progress — background ring
+-- Circular Progress
 local ringContainer = Instance.new("Frame")
 ringContainer.Size = UDim2.new(0, 120, 0, 120)
 ringContainer.Position = UDim2.new(0.5, -60, 0, 160)
@@ -118,19 +118,18 @@ ringContainer.Parent = container
 local ringBg = Instance.new("ImageLabel")
 ringBg.Size = UDim2.new(1, 0, 1, 0)
 ringBg.BackgroundTransparency = 1
-ringBg.Image = "rbxassetid://996834403" -- ring texture
+ringBg.Image = "rbxassetid://996834403"
 ringBg.ImageColor3 = Color3.fromRGB(40, 35, 40)
 ringBg.Parent = ringContainer
 
--- Circular progress — fill
 local ringFill = Instance.new("ImageLabel")
 ringFill.Size = UDim2.new(1, 0, 1, 0)
 ringFill.BackgroundTransparency = 1
 ringFill.Image = "rbxassetid://996834403"
 ringFill.ImageColor3 = Color3.fromRGB(255, 60, 60)
+ringFill.ImageRectSize = Vector2.new(0, 100) -- Начинаем с 0
 ringFill.Parent = ringContainer
 
--- Percent text inside ring
 local percentText = Instance.new("TextLabel")
 percentText.Size = UDim2.new(1, 0, 1, 0)
 percentText.BackgroundTransparency = 1
@@ -140,7 +139,7 @@ percentText.TextSize = 22
 percentText.Font = Enum.Font.GothamBold
 percentText.Parent = ringContainer
 
--- Status text
+-- Status
 local status = Instance.new("TextLabel")
 status.Size = UDim2.new(1, 0, 0, 18)
 status.Position = UDim2.new(0, 0, 0, 292)
@@ -151,7 +150,7 @@ status.TextSize = 13
 status.Font = Enum.Font.Gotham
 status.Parent = container
 
--- Version in bottom-right corner
+-- Version
 local versionLabel = Instance.new("TextLabel")
 versionLabel.Size = UDim2.new(0, 200, 0, 20)
 versionLabel.Position = UDim2.new(1, -210, 1, -30)
@@ -170,16 +169,16 @@ TweenService:Create(bg, TweenInfo.new(0.4), {
     BackgroundTransparency = 0
 }):Play()
 
--- Pulse logo (оставил, выглядит красиво)
+-- Logo Pulse
 task.spawn(function()
     while gui.Parent do
-        local t1 = TweenService:Create(logoBg, TweenInfo.new(0.9, Enum.EasingStyle.Sine), {
+        local t1 = TweenService:Create(logoBg, TweenInfo.new(0.8, Enum.EasingStyle.Sine), {
             Size = UDim2.new(0, 78, 0, 78),
             Position = UDim2.new(0.5, -39, 0, -4),
         })
         t1:Play()
         t1.Completed:Wait()
-        local t2 = TweenService:Create(logoBg, TweenInfo.new(0.9, Enum.EasingStyle.Sine), {
+        local t2 = TweenService:Create(logoBg, TweenInfo.new(0.8, Enum.EasingStyle.Sine), {
             Size = UDim2.new(0, 70, 0, 70),
             Position = UDim2.new(0.5, -35, 0, 0),
         })
@@ -188,13 +187,13 @@ task.spawn(function()
     end
 end)
 
--- ВРАЩЕНИЕ КОЛЬЦА УДАЛЕНО
-
--- Circular progress helper
--- t = 0..1
+-- Real Progress Bar
 local function setProgress(t)
-    -- Убрали обрезку картинки, просто меняем текст
     percentText.Text = math.floor(t * 100) .. "%"
+    -- Анимируем заполнение кольца (имитация)
+    TweenService:Create(ringFill, TweenInfo.new(0.3), {
+        ImageRectSize = Vector2.new(100 * t, 100)
+    }):Play()
 end
 
 -- ============================================================
@@ -216,6 +215,18 @@ end
 -- LOAD SEQUENCE
 -- ============================================================
 task.wait(0.4)
+
+status.Text = "Checking connection..."
+setProgress(0.1)
+task.wait(0.2)
+
+-- Проверка на наличие интернета (простой пинг)
+local success, _ = pcall(function() return game:HttpGet(BASE .. "README.md") end)
+if not success then
+    status.Text = "Error: No internet connection!"
+    status.TextColor3 = Color3.fromRGB(255, 50, 50)
+    return
+end
 
 status.Text = "Fetching main.lua..."
 setProgress(0.33)
