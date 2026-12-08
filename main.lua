@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.3.1 (Moved Double Points to Main)
+    Version: 2.3.2 (Renamed Double Points)
     ============================================================
 --]]
 
@@ -45,7 +45,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
     SpeedCola   = false,
     Juggernog   = false,
     MuleKick    = false,
-    FakeDoublePoints = false,
+    DoublePoints = false,
     KillAura    = false,
 }
 local Flags = _G.LazarusFlags
@@ -530,11 +530,11 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- FAKE DOUBLE POINTS
+-- DOUBLE POINTS
 -- ==========================================
 task.spawn(function()
     while task.wait(0.5) do
-        if Flags.FakeDoublePoints then
+        if Flags.DoublePoints then
             local clientRemotes = game.ReplicatedStorage:FindFirstChild("ClientRemotes")
             if clientRemotes then
                 local clientDiff = clientRemotes:FindFirstChild("ClientDiff")
@@ -601,4 +601,4 @@ function TeleportToCoords(coordName)
     print("[Teleport] Teleported to:", coordName)
 end
 
-print("[Grondex Hub] main loaded — v2.3.1")
+print("[Grondex Hub] main loaded — v2.3.2")
