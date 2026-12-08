@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.5.3 (Triggerbot Wall Check)
+    Version: 2.5.2 (Bypass Added)
     ============================================================
 --]]
 
@@ -68,7 +68,7 @@ local TeleportCoords = {
 }
 
 -- ==========================================
--- CORE LOGIC
+-- CORE LOGIC & BYPASS
 -- ==========================================
 local hookedAmmo = {}
 
@@ -78,8 +78,20 @@ if mt then
     setreadonly(mt, false)
     mt.__namecall = newcclosure(function(self, ...)
         local method = getnamecallmethod()
+        local args = {...}
+        
+        -- БЛОКИРУЕМ АНТИЧИТ (Bypass)
+        if self.Name == "SendData" and (method == "FireServer" or method == "fireServer") then
+            local eventName = args[1]
+            if type(eventName) == "string" then
+                if eventName == "AC Tamper" or eventName == "MemCheck" or eventName == "ZombieBox" or eventName == "ESP" then
+                    return
+                end
+            end
+        end
+
+        -- INSTANT KILL
         if method == "FireServer" and self.Name == "Damage" and Flags.InstantKill then
-            local args = {...}
             if type(args[1]) == "table" and args[1]["Damage"] ~= nil then
                 args[1]["Damage"] = ONE_SHOT_DMG
                 return oldNamecall(self, unpack(args))
@@ -636,7 +648,7 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- TRIGGERBOT (AUTO-SHOOT WITH WALL CHECK)
+-- TRIGGERBOT (AUTO-SHOOT)
 -- ==========================================
 task.spawn(function()
     while task.wait(0.1) do
@@ -658,19 +670,8 @@ task.spawn(function()
                         if zHrp and zHum and zHum.Health > 0 then
                             local dist = (zHrp.Position - hrp.Position).Magnitude
                             if dist < shortestDist then
-                                -- WALL CHECK (RAYCAST)
-                                local rayOrigin = hrp.Position
-                                local rayDirection = (zHrp.Position - rayOrigin).Unit * dist
-                                local raycastParams = RaycastParams.new()
-                                raycastParams.FilterType = Enum.RaycastFilterType.Blacklist
-                                raycastParams.FilterDescendantsInstances = {char, zombie}
-
-                                local rayResult = Workspace:Raycast(rayOrigin, rayDirection, raycastParams)
-                                
-                                if not rayResult or rayResult.Instance:IsDescendantOf(zombie) then
-                                    shortestDist = dist
-                                    closestZombie = zHrp
-                                end
+                                shortestDist = dist
+                                closestZombie = zHrp
                             end
                         end
                     end
@@ -738,4 +739,4 @@ function TeleportToCoords(coordName)
     print("[Teleport] Teleported to:", coordName)
 end
 
-print("[Grondex Hub] main loaded — v2.5.3")
+print("[Grondex Hub] main loaded — v2.5.2")
