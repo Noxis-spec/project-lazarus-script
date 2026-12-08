@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.9.0 (Full Uncompressed)
+    Version: 1.8.4 (Stable)
     ============================================================
 --]]
 
@@ -123,117 +123,79 @@ TeleportTab:Paragraph({
 
 TeleportTab:Button({
     Title    = "Power Switch",
+    Desc     = "Teleport to the power switch",
     Icon     = "power",
     Callback = function() TeleportToCoords("School_Power") end,
 })
 
 TeleportTab:Button({
     Title    = "Pack-a-Punch",
+    Desc     = "Teleport to the upgrade machine",
     Icon     = "zap",
     Callback = function() TeleportToCoords("School_PaP") end,
 })
 
 TeleportTab:Button({
     Title    = "Pack-a-Punch Key",
+    Desc     = "Teleport to the key",
     Icon     = "key",
     Callback = function() TeleportToCoords("School_PaPKey") end,
 })
 
 TeleportTab:Button({
     Title    = "Mystery Box",
+    Desc     = "Teleport to the Mystery Box",
     Icon     = "box",
     Callback = function() TeleportToCoords("School_MysteryBox") end,
 })
 
 TeleportTab:Button({
     Title    = "Quick Revive",
+    Desc     = "Teleport to Quick Revive machine",
     Icon     = "heart",
     Callback = function() TeleportToCoords("School_QuickRevive") end,
 })
 
 TeleportTab:Button({
     Title    = "Juggernog",
+    Desc     = "Teleport to Juggernog machine",
     Icon     = "shield",
     Callback = function() TeleportToCoords("School_Juggernog") end,
 })
 
 TeleportTab:Button({
     Title    = "Double Tap",
+    Desc     = "Teleport to Double Tap machine",
     Icon     = "zap",
     Callback = function() TeleportToCoords("School_DoubleTap") end,
 })
 
 TeleportTab:Button({
     Title    = "Speed Cola",
+    Desc     = "Teleport to Speed Cola machine",
     Icon     = "wind",
     Callback = function() TeleportToCoords("School_SpeedCola") end,
 })
 
 TeleportTab:Button({
     Title    = "Mule Kick",
+    Desc     = "Teleport to Mule Kick machine",
     Icon     = "box",
     Callback = function() TeleportToCoords("School_MuleKick") end,
 })
 
-TeleportTab:Divider()
-
-TeleportTab:Paragraph({
-    Title = "Research (Lab)",
-    Desc  = "Smart Search"
-})
-
 TeleportTab:Button({
-    Title    = "Power Switch",
-    Icon     = "power",
-    Callback = function() TPG_Lab_Power() end,
-})
-
-TeleportTab:Button({
-    Title    = "Pack-a-Punch",
-    Icon     = "zap",
-    Callback = function() TPG_Lab_PaP() end,
-})
-
-TeleportTab:Button({
-    Title    = "Mystery Box",
-    Icon     = "box",
-    Callback = function() TeleportToMysteryBox() end,
-})
-
-TeleportTab:Button({
-    Title    = "Quick Revive",
-    Icon     = "heart",
-    Callback = function() TPG_Lab_QuickRevive() end,
-})
-
-TeleportTab:Button({
-    Title    = "Juggernog",
-    Icon     = "shield",
-    Callback = function() TPG_Lab_Juggernog() end,
-})
-
-TeleportTab:Button({
-    Title    = "Double Tap",
-    Icon     = "zap",
-    Callback = function() TPG_Lab_DoubleTap() end,
-})
-
-TeleportTab:Button({
-    Title    = "Speed Cola",
-    Icon     = "wind",
-    Callback = function() TPG_Lab_SpeedCola() end,
-})
-
-TeleportTab:Button({
-    Title    = "Mule Kick",
-    Icon     = "box",
-    Callback = function() TPG_Lab_MuleKick() end,
+    Title    = "Cassette (Badge)",
+    Desc     = "Teleport to the Cassette",
+    Icon     = "music",
+    Callback = function() TeleportToCoords("School_Cassette") end,
 })
 
 local VisualTab = Window:Tab({ Title = "Visual", Icon = "eye" })
 
 VisualTab:Toggle({
     Title    = "FOV Changer",
+    Desc     = "Change your field of view",
     Icon     = "maximize",
     Value    = false,
     Callback = function(state) Flags.FOVEnabled = state end,
@@ -241,6 +203,7 @@ VisualTab:Toggle({
 
 VisualTab:Slider({
     Title    = "FOV Value",
+    Desc     = "Field of view (60 - 120)",
     Icon     = "move",
     Value    = { Min = 60, Max = 120, Default = 70 },
     Callback = function(value) Flags.FOVValue = value end,
@@ -250,6 +213,7 @@ VisualTab:Divider()
 
 VisualTab:Toggle({
     Title    = "Rainbow Gun",
+    Desc     = "Weapon changes colors (visual only)",
     Icon     = "sparkles",
     Value    = false,
     Callback = function(state) Flags.RainbowGun = state end,
@@ -259,6 +223,7 @@ local EspTab = Window:Tab({ Title = "ESP", Icon = "scan" })
 
 EspTab:Toggle({
     Title    = "Zombie ESP",
+    Desc     = "Red outline around zombies",
     Icon     = "skull",
     Value    = false,
     Callback = function(state) Flags.ZombieESP = state end,
@@ -266,6 +231,7 @@ EspTab:Toggle({
 
 EspTab:Toggle({
     Title    = "Mystery Box ESP",
+    Desc     = "White outline around the Mystery Box",
     Icon     = "box",
     Value    = false,
     Callback = function(state) Flags.BoxESP = state end,
@@ -273,6 +239,7 @@ EspTab:Toggle({
 
 EspTab:Toggle({
     Title    = "Pack-a-Punch ESP",
+    Desc     = "Blue outline around Pack-a-Punch",
     Icon     = "zap",
     Value    = false,
     Callback = function(state) Flags.PaPESP = state end,
@@ -282,6 +249,7 @@ local MiscTab = Window:Tab({ Title = "Misc", Icon = "settings-2" })
 
 MiscTab:Toggle({
     Title    = "Speed",
+    Desc     = "Move faster than normal",
     Icon     = "wind",
     Value    = false,
     Callback = function(state) Flags.Speed = state end,
@@ -289,6 +257,7 @@ MiscTab:Toggle({
 
 MiscTab:Toggle({
     Title    = "Noclip",
+    Desc     = "Walk through walls",
     Icon     = "ghost",
     Value    = false,
     Callback = function(state) Flags.Noclip = state end,
@@ -298,6 +267,7 @@ MiscTab:Divider()
 
 MiscTab:Button({
     Title    = "Unload Script",
+    Desc     = "Turns off everything and closes the menu",
     Icon     = "power",
     Callback = function()
         Flags.InstantKill = false
@@ -323,7 +293,7 @@ local CreditsTab = Window:Tab({ Title = "Credits", Icon = "users" })
 
 CreditsTab:Paragraph({
     Title = "Grondex Hub",
-    Desc  = "A Project Lazarus: ZOMBIES script.",
+    Desc  = "A Project Lazarus: ZOMBIES script built for mobile and PC.",
 })
 
 CreditsTab:Divider()
@@ -333,26 +303,83 @@ CreditsTab:Paragraph({
     Desc  = "Noxis-spec\nGitHub: github.com/Noxis-spec",
 })
 
+CreditsTab:Divider()
+
+CreditsTab:Paragraph({
+    Title = "Script Logic",
+    Desc  = "Noxis-spec",
+})
+
 CreditsTab:Paragraph({
     Title = "UI Design",
-    Desc  = "Powered by WindUI (Footagesus)",
+    Desc  = "Noxis-spec\nPowered by WindUI (Footagesus)",
+})
+
+CreditsTab:Paragraph({
+    Title = "Testing",
+    Desc  = "Noxis-spec",
+})
+
+CreditsTab:Divider()
+
+CreditsTab:Paragraph({
+    Title = "Special Thanks",
+    Desc  = "WindUI by Footagesus\nRoblox Lua community",
 })
 
 local AboutTab = Window:Tab({ Title = "About", Icon = "info" })
 
 AboutTab:Paragraph({
-    Title = "Version",
-    Desc  = "1.9.0",
+    Title = "About Grondex Hub",
+    Desc  = "All-in-one script for Project Lazarus: ZOMBIES. Built to make the game more fun and less grindy. Works on mobile and PC.",
 })
+
+AboutTab:Divider()
+
+AboutTab:Paragraph({
+    Title = "Version",
+    Desc  = "1.8.4",
+})
+
+AboutTab:Paragraph({
+    Title = "Author",
+    Desc  = "Noxis-spec",
+})
+
+AboutTab:Paragraph({
+    Title = "Repository",
+    Desc  = "github.com/Noxis-spec/project-lazarus-script",
+})
+
+AboutTab:Paragraph({
+    Title = "Tested On",
+    Desc  = "Arceus X Neo, Delta, Xeno",
+})
+
+AboutTab:Paragraph({
+    Title = "Requirements",
+    Desc  = "Executor with hookmetamethod, getrawmetatable, getreg support.",
+})
+
+AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Features",
-    Desc  = "Instant Kill, Inf Ammo, No Recoil, FOV, Rainbow Gun, ESP, Speed, Noclip, Visual Perks, Teleports.",
+    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports (School)",
 })
+
+AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Warning",
-    Desc  = "Use on alternate accounts only.",
+    Desc  = "Using this script violates Roblox Terms of Service. Use on alternate accounts only. The author is not responsible for any bans.",
 })
 
-print("[Grondex Hub] UI loaded — v1.9.0")
+AboutTab:Divider()
+
+AboutTab:Paragraph({
+    Title = "License",
+    Desc  = "Free to use, modify and redistribute. Attribution appreciated but not required.",
+})
+
+print("[Grondex Hub] UI loaded — v1.8.4")
