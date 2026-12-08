@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.3.2 (Stable)
+    Version: 2.4.0 (Triggerbot)
     ============================================================
 --]]
 
@@ -13,6 +13,7 @@ if not game:IsLoaded() then game.Loaded:Wait() end
 local Players    = game:GetService("Players")
 local Workspace  = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
 local player     = Players.LocalPlayer
 
 local ONE_SHOT_DMG = 999999
@@ -46,6 +47,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
     Juggernog   = false,
     MuleKick    = false,
     DoublePoints = false,
+    Triggerbot  = false,
 }
 local Flags = _G.LazarusFlags
 
@@ -529,7 +531,7 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- DOUBLE POINTS (Stable)
+-- DOUBLE POINTS
 -- ==========================================
 task.spawn(function()
     while task.wait(0.5) do
@@ -543,6 +545,50 @@ task.spawn(function()
                         clientDiff:FireServer("Kill", 999999)
                         clientDiff:FireServer("Headshot", 999999)
                     end)
+                end
+            end
+        end
+    end
+end)
+
+-- ==========================================
+-- TRIGGERBOT (AUTO-SHOOT)
+-- ==========================================
+task.spawn(function()
+    while task.wait(0.1) do
+        if Flags.Triggerbot then
+            local char = player.Character
+            if not char then continue end
+            local hrp = char:FindFirstChild("HumanoidRootPart")
+            if not hrp then continue end
+
+            local baddies = Workspace:FindFirstChild("Baddies")
+            if baddies then
+                local closestZombie = nil
+                local shortestDist = 30 -- Радиус действия (30 стадов)
+
+                for _, zombie in ipairs(baddies:GetChildren()) do
+                    if zombie:IsA("Model") then
+                        local zHrp = zombie:FindFirstChild("HumanoidRootPart")
+                        local zHum = zombie:FindFirstChildOfClass("Humanoid")
+                        if zHrp and zHum and zHum.Health > 0 then
+                            local dist = (zHrp.Position - hrp.Position).Magnitude
+                            if dist < shortestDist then
+                                shortestDist = dist
+                                closestZombie = zHrp
+                            end
+                        end
+                    end
+                end
+
+                if closestZombie then
+                    -- Наводим камеру на зомби
+                    workspace.CurrentCamera.CFrame = CFrame.new(workspace.CurrentCamera.CFrame.Position, closestZombie.Position)
+                    
+                    -- Эмуляция клика (выстрела)
+                    VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, game, 0)
+                    task.wait(0.05)
+                    VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, game, 0)
                 end
             end
         end
@@ -600,4 +646,4 @@ function TeleportToCoords(coordName)
     print("[Teleport] Teleported to:", coordName)
 end
 
-print("[Grondex Hub] main loaded — v2.3.2")
+print("[Grondex Hub] main loaded — v2.4.0")
