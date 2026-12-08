@@ -27,7 +27,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
     Noclip      = false,
     Speed       = false,
     RainbowGun  = false,
-    -- Новые флаги для перков
+    -- New Perk Flags
     QuickRevive = false,
     DoubleTap   = false,
     SpeedCola   = false,
@@ -78,7 +78,7 @@ MainTab:Toggle({
     Callback = function(state) Flags.NoRecoil = state end,
 })
 
--- НОВАЯ ВКЛАДКА: PERKS
+-- NEW TAB: PERKS
 local PerksTab = Window:Tab({ Title = "Perks", Icon = "beer" })
 
 PerksTab:Toggle({
@@ -210,7 +210,7 @@ MiscTab:Button({
         Flags.Noclip      = false
         Flags.Speed       = false
         Flags.RainbowGun  = false
-        -- Выключаем и перки
+        -- Turn off perks
         Flags.QuickRevive = false
         Flags.DoubleTap   = false
         Flags.SpeedCola   = false
