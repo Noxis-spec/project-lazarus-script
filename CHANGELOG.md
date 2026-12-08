@@ -4,138 +4,124 @@ All notable changes to this project are documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
+## [3.0.0] — 2026-12-08
+
+### Added
+- **Anti-Cheat Bypass**: Implemented a background hook to block game anti-cheat checks (`SendData`, `MemCheck`, `AC Tamper`, `ZombieBox`, `ESP`). This makes the hub much safer to use.
+- **Weapons Tab (Placeholder)**: Added a new tab dedicated to weapon modifications with a placeholder message.
+- **External Link Button**: Added a button in the Weapons tab that copies the open-source weapon mod script link to the clipboard for players who want advanced weapon mods right now.
+- **Kill Aura (Triggerbot)**: Fully implemented a stable Triggerbot with Raycast (Wall Check) to only shoot zombies that are in line of sight.
+- **Keybinds (PC)**: Added Keybinds for Noclip, Speed, and Triggerbot.
+- **Perk ESP**: Added colored ESP with text labels for all 5 perk machines (Juggernog, Speed Cola, etc.). Mule Kick is dark green, Double Tap is yellow.
+- **Double Points**: Added a working point multiplier/spammer via `ClientDiff`.
+
+### Changed
+- **Massive Code Cleanup**: Removed all broken experimental features (`getgc`, Weapon Mods, GC Scan) that were causing the UI to crash or fail to load.
+- **Main UI**: Reorganized the menu into stable, working tabs (Main, Weapons, Perks, Teleports, Visual, ESP, Misc, Credits, About).
+- **Teleports**: Re-coded Teleports to use strict coordinates (School map) to prevent under-map falling.
+- **Version Bump**: Updated project version to 3.0.0.
+
+### Removed
+- **Rapid Fire / Weapon Mods (Internal)**: Removed the internal weapon modification code (Rapid Fire, No Spread, Instant Reload) due to severe incompatibility with the UI and anti-cheat.
+- **Kill All Zombies**: Removed the experimental "Kill All" feature as it was unstable and caused crashes.
+- **Smart Teleports (Lab)**: Temporarily removed the "Smart Teleport" for the Lab map due to searching issues (it was teleporting to School coordinates). To be fixed in a future update.
+- **Fake Nuclear Bomb**: Removed the fake Nuke script as it had no effect.
+
+## [2.5.2] — 2026-12-08
+
+### Added
+- **Dark Green Mule Kick**: Changed the ESP color and text for Mule Kick to dark green.
+- **Bypass**: Added the initial anti-cheat bypass hook.
+
+### Changed
+- **Full Rollback**: Rolled back the entire code to a stable state before the weapon modifications were introduced.
+
+### Removed
+- Removed all traces of `getgc`, `Rapid Fire`, and weapon table modifications.
+
+## [2.5.1] — 2026-12-08
+
+### Added
+- **Perk ESP with Text**: Added a BillboardGui above perk machines showing their names.
+
+### Changed
+- Fixed the color of Double Tap ESP to yellow.
+
+## [2.5.0] — 2026-12-08
+
+### Added
+- **Perk ESP**: Added colored outlines for all perk machines.
+
 ## [2.3.2] — 2026-12-08
 
 ### Added
-- **Double Points**: New toggle in the Main tab that tries to multiply the points earned by the player. (Renamed from "Fake Double Points" as the hack appears to work locally).
-- Added `DoublePoints` to the global flags table.
-- Added `KillAura` flag preparation (coming in a future update).
+- **Double Points**: Added a toggle in the Main tab to try and multiply earned points.
 
 ### Changed
-- Moved the **Double Points** toggle from the `Misc` tab to the `Main` tab for easier access (under Instant Kill).
-- Updated UI to reflect the new location and English-only comments.
-
-### Removed
-- **Fake Nuclear Bomb**: Removed the experimental nuke feature as it did not work (server-side validation blocked it). 
-- **Lab (Research) Teleports**: Temporarily removed all Lab coordinates and the "Research" section from the UI due to persistent nil value errors and Smart Teleport bugs. (To be re-added in a future update).
-- Removed all Russian comments from the source code for a cleaner look.
+- Renamed "Fake Double Points" to just "Double Points" as the hack works locally.
 
 ## [2.3.0] — 2026-12-08
 
 ### Added
-- **Fake Nuclear Bomb**: Experimental feature that tries to kill all zombies via `ClientDiff` (Failed).
+- **Fake Nuclear Bomb**: Experimental feature to kill all zombies via `ClientDiff` (Failed).
 - **Fake Double Points**: Experimental feature trying to multiply points via `ClientDiff` (Success).
-- **Kill Aura**: Added flag preparation (Not implemented yet).
-
-### Changed
-- Refactored code to support new experimental features.
-- Updated version display in the About tab.
 
 ## [1.8.4] — 2026-12-08
 
 ### Added
-- **Teleports Tab (School Only)**: New UI tab dedicated to fast travel on the Graduation map.
-  - Power Switch
-  - Pack-a-Punch & Key
-  - All 5 Perk machines
-  - Mystery Box (Smart search)
-- **Visual Perks System**: Added a new "Perks" tab to display fake perk icons in the HUD.
-  - Added IDs for all 5 classic perks.
-  - Logic to automatically sort icons (LayoutOrder).
-
-### Changed
-- `ui.lua` — Reorganized tabs to accommodate the new Teleports and Perks sections.
-- `main.lua` — Cleaned up experimental code. Added robust teleport functions.
+- **Teleports Tab**: Fast travel for the Graduation map (Power, PaP, Key, Perks, Mystery Box).
+- **Visual Perks System**: Fake perk icons in the HUD with correct ordering.
+- **Aggressive Juggernog**: Experimental God Mode.
 
 ### Removed
-- Removed experimental "Auto-Buy Perk" feature (Server rejects it).
-- Removed "Aggressive Juggernog" (God Mode) logic (Server blocks client health modification).
-- Removed direct server-side perk effects (Juggernog/Mule Kick) as they cannot be forced purely from the client.
+- Removed Auto-Buy Perk (server rejects it).
+- Removed server-side perk effects (Juggernog/Mule Kick) as they are client-side blocked.
 
 ## [1.3.0] — 2026-09-15
 
 ### Added
-
-- Grondex Hub rebrand — new name, author label, and logo
-- Credits tab — creator, script logic, UI design, testing, special thanks
-- About tab — version, author, repo link, tested platforms, requirements, feature list, warning, license
-- Circular progress bar in the loader (replaces the flat bar)
-- Version display in the bottom-right corner of the loader
-- Animated logo pulse on the loading screen
-- FOV Changer with slider (60–120)
-- Rainbow Gun toggle
-- Speed and Noclip toggles under Misc
+- Grondex Hub rebrand — new name, author label, and logo.
+- Credits and About tabs with full project information.
+- Circular progress bar and animated logo in the loader.
+- FOV Changer, Rainbow Gun, Speed, and Noclip toggles.
 
 ### Changed
-
-- loader.lua — fully redesigned loading screen with gradient background, fade in/out, and status messages
-- ui.lua — reorganized into 6 tabs: Main, Visual, ESP, Misc, Credits, About
-- main.lua — rewritten to read flags from _G.LazarusFlags instead of always-on
-- README.md — updated with new name, logo, features, and instructions
+- Loader — fully redesigned loading screen.
+- UI — reorganized into 6 tabs.
+- Main — rewritten to read flags from `_G.LazarusFlags`.
 
 ### Fixed
-
-- Zombie ESP no longer applies to player characters
-- Reload variables are reset properly when Infinite Ammo is active
-- FOV returns to default when the toggle is turned off
+- Zombie ESP no longer applies to player characters.
+- Reload variables are reset properly when Infinite Ammo is active.
 
 ## [1.2.0] — 2026-09-15
 
 ### Added
-
-- loader.lua — animated loading screen with fade in/out
-- ui.lua — WindUI menu with 5 tabs (Main, Visual, ESP, Misc, Settings)
-- Flag system (_G.LazarusFlags) — toggles control features in real time
+- Animated loading screen and WindUI menu.
+- Flag system (`_G.LazarusFlags`).
 
 ### Changed
-
-- main.lua — rewritten to read flags instead of always-on
-- Split project into multiple files:loader.lua, main.lua, ui.lua
-
-### Fixed
-
-- Zombie ESP no longer applies to players
-- Reload vars reset when Infinite Ammo is enabled
+- Split project into `loader.lua`, `main.lua`, and `ui.lua`.
 
 ## [1.1.0] — 2026-09-14
 
 ### Added
-
-- Loader system — user only needs to run one link
-- Separate ui.lua file for the menu
-
-### Changed
-
-- Project split into multiple files
+- Loader system (one link execution).
 
 ## [1.0.0] — 2026-09-14
 
 ### Added
-
-- Instant Kill — zombies die from a single bullet
-- Infinite Ammo — magazine always stays full
-- No Reload — reload animation never triggers
-- No Recoil — camera stays stable while shooting
-- Zombie ESP — red outline around zombies, visible through walls
-- Mystery Box ESP — white outline around the Mystery Box
-- Pack-a-Punch ESP — blue outline around the Pack-a-Punch machine
-- Configurable settings block at the top of the script (damage, ammo, colors, refresh rates)
-
-### Notes
-
-- Tested on Arceus X Neo, Delta, Xeno
-- Requires executor with hookmetamethod, getrawmetatable, getreg support
-- Use on alternate accounts only
+- Instant Kill, Infinite Ammo, No Recoil, Zombie ESP, Box ESP, PaP ESP.
 
 ## Version Format
 
 Versions follow MAJOR.MINOR.PATCH:
 
-- MAJOR — big changes, may break compatibility
-- MINOR — new features, backwards compatible
-- PATCH — small bug fixes
+- MAJOR — big changes, may break compatibility (e.g., 3.0.0)
+- MINOR — new features, backwards compatible (e.g., 2.5.0)
+- PATCH — small bug fixes (e.g., 2.5.2)
 
-Example: 2.3.2
+Example: 3.0.0
 
 ## Types of Changes
 
