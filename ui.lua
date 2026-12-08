@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.8.0 (Added Teleports Tab)
+    Version: 1.8.1 (Map-based Teleports)
     ============================================================
 --]]
 
@@ -115,67 +115,136 @@ PerksTab:Toggle({
     Callback = function(state) Flags.MuleKick = state end,
 })
 
--- TELEPORTS TAB (NEW)
+-- TELEPORTS TAB
 local TeleportTab = Window:Tab({ Title = "Teleports", Icon = "map-pin" })
 
-TeleportTab:Button({
-    Title    = "Mystery Box",
-    Desc     = "Teleport to the Mystery Box",
-    Icon     = "box",
-    Callback = function() TeleportTo("MysteryBox") end,
-})
-
-TeleportTab:Button({
-    Title    = "Pack-a-Punch",
-    Desc     = "Teleport to the Pack-a-Punch machine",
-    Icon     = "zap",
-    Callback = function() TeleportTo("Pack-a-Punch") end, -- Или TeleportTo("PaP")
+-- ========== СЕКЦИЯ 1: ШКОЛА (GRADUATION) ==========
+TeleportTab:Paragraph({
+    Title = "Graduation (School)",
+    Desc  = "Teleports for the School map"
 })
 
 TeleportTab:Button({
     Title    = "Power Switch",
     Desc     = "Teleport to the power switch",
     Icon     = "power",
-    Callback = function() TeleportToPower() end,
+    Callback = function() TeleportToCoords("School_Power") end,
 })
-
-TeleportTab:Divider()
 
 TeleportTab:Button({
     Title    = "Juggernog",
     Desc     = "Teleport to Juggernog machine",
     Icon     = "shield",
-    Callback = function() TeleportTo("Juggernog") end,
+    Callback = function() TeleportToCoords("School_Juggernog") end,
 })
 
 TeleportTab:Button({
     Title    = "Speed Cola",
     Desc     = "Teleport to Speed Cola machine",
     Icon     = "wind",
-    Callback = function() TeleportTo("Speed Cola") end,
-})
-
-TeleportTab:Button({
-    Title    = "Double Tap",
-    Desc     = "Teleport to Double Tap machine",
-    Icon     = "zap",
-    Callback = function() TeleportTo("Double Tap Root Beer") end,
+    Callback = function() TeleportToCoords("School_SpeedCola") end,
 })
 
 TeleportTab:Button({
     Title    = "Quick Revive",
     Desc     = "Teleport to Quick Revive machine",
     Icon     = "heart",
-    Callback = function() TeleportTo("Quick Revive") end,
+    Callback = function() TeleportToCoords("School_QuickRevive") end,
+})
+
+TeleportTab:Button({
+    Title    = "Double Tap",
+    Desc     = "Teleport to Double Tap machine",
+    Icon     = "zap",
+    Callback = function() TeleportToCoords("School_DoubleTap") end,
 })
 
 TeleportTab:Button({
     Title    = "Mule Kick",
     Desc     = "Teleport to Mule Kick machine",
     Icon     = "box",
-    Callback = function() TeleportTo("Mule Kick") end,
+    Callback = function() TeleportToCoords("School_MuleKick") end,
 })
 
+TeleportTab:Button({
+    Title    = "Mystery Box",
+    Desc     = "Teleport to the Mystery Box",
+    Icon     = "box",
+    Callback = function() TeleportToCoords("School_MysteryBox") end,
+})
+
+TeleportTab:Button({
+    Title    = "Pack-a-Punch",
+    Desc     = "Teleport to Pack-a-Punch",
+    Icon     = "zap",
+    Callback = function() TeleportToCoords("School_PaP") end,
+})
+
+TeleportTab:Divider()
+
+-- ========== СЕКЦИЯ 2: ЛАБА (RESEARCH) ==========
+TeleportTab:Paragraph({
+    Title = "Research (Lab)",
+    Desc  = "Teleports for the Lab map"
+})
+
+TeleportTab:Button({
+    Title    = "Power Switch",
+    Desc     = "Teleport to the power switch",
+    Icon     = "power",
+    Callback = function() TeleportToCoords("Lab_Power") end,
+})
+
+TeleportTab:Button({
+    Title    = "Juggernog",
+    Desc     = "Teleport to Juggernog machine",
+    Icon     = "shield",
+    Callback = function() TeleportToCoords("Lab_Juggernog") end,
+})
+
+TeleportTab:Button({
+    Title    = "Speed Cola",
+    Desc     = "Teleport to Speed Cola machine",
+    Icon     = "wind",
+    Callback = function() TeleportToCoords("Lab_SpeedCola") end,
+})
+
+TeleportTab:Button({
+    Title    = "Quick Revive",
+    Desc     = "Teleport to Quick Revive machine",
+    Icon     = "heart",
+    Callback = function() TeleportToCoords("Lab_QuickRevive") end,
+})
+
+TeleportTab:Button({
+    Title    = "Double Tap",
+    Desc     = "Teleport to Double Tap machine",
+    Icon     = "zap",
+    Callback = function() TeleportToCoords("Lab_DoubleTap") end,
+})
+
+TeleportTab:Button({
+    Title    = "Mule Kick",
+    Desc     = "Teleport to Mule Kick machine",
+    Icon     = "box",
+    Callback = function() TeleportToCoords("Lab_MuleKick") end,
+})
+
+TeleportTab:Button({
+    Title    = "Mystery Box",
+    Desc     = "Teleport to the Mystery Box",
+    Icon     = "box",
+    Callback = function() TeleportToCoords("Lab_MysteryBox") end,
+})
+
+TeleportTab:Button({
+    Title    = "Pack-a-Punch",
+    Desc     = "Teleport to Pack-a-Punch",
+    Icon     = "zap",
+    Callback = function() TeleportToCoords("Lab_PaP") end,
+})
+
+-- VISUAL TAB
 local VisualTab = Window:Tab({ Title = "Visual", Icon = "eye" })
 
 VisualTab:Toggle({
@@ -204,6 +273,7 @@ VisualTab:Toggle({
     Callback = function(state) Flags.RainbowGun = state end,
 })
 
+-- ESP TAB
 local EspTab = Window:Tab({ Title = "ESP", Icon = "scan" })
 
 EspTab:Toggle({
@@ -230,6 +300,7 @@ EspTab:Toggle({
     Callback = function(state) Flags.PaPESP = state end,
 })
 
+-- MISC TAB
 local MiscTab = Window:Tab({ Title = "Misc", Icon = "settings-2" })
 
 MiscTab:Toggle({
@@ -274,6 +345,7 @@ MiscTab:Button({
     end,
 })
 
+-- CREDITS & ABOUT
 local CreditsTab = Window:Tab({ Title = "Credits", Icon = "users" })
 
 CreditsTab:Paragraph({
@@ -323,7 +395,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Version",
-    Desc  = "1.8.0",
+    Desc  = "1.8.1",
 })
 
 AboutTab:Paragraph({
@@ -350,7 +422,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Features",
-    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports",
+    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports (School & Lab)",
 })
 
 AboutTab:Divider()
@@ -367,4 +439,4 @@ AboutTab:Paragraph({
     Desc  = "Free to use, modify and redistribute. Attribution appreciated but not required.",
 })
 
-print("[Grondex Hub] UI loaded — v1.8.0")
+print("[Grondex Hub] UI loaded — v1.8.1")
