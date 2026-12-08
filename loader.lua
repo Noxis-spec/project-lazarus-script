@@ -4,13 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.3.0 (IMBA EDITION)
-
-    WHAT THIS FILE DOES:
-      1. Shows an animated loading screen (with real progress)
-      2. Checks for internet connection
-      3. Fetches main.lua and ui.lua
-      4. Runs both files in order
+    Version: 1.6.0 (Final Layout)
     ============================================================
 --]]
 
@@ -20,7 +14,7 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local player  = Players.LocalPlayer
 
-local VERSION = "2.4.1" -- Теперь совпадает с версией хаба
+local VERSION = "2.4.1"
 local BASE = "https://raw.githubusercontent.com/Noxis-spec/project-lazarus-script/main/"
 
 -- ============================================================
@@ -41,158 +35,81 @@ bg.BackgroundTransparency = 1
 bg.BorderSizePixel = 0
 bg.Parent = gui
 
-local gradient = Instance.new("UIGradient")
-gradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(40, 0, 0)),
-    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(10, 8, 12)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 0, 0)),
-})
-gradient.Rotation = 45
-gradient.Parent = bg
-
 -- Container
 local container = Instance.new("Frame")
-container.Size = UDim2.new(0, 360, 0, 320)
-container.Position = UDim2.new(0.5, -180, 0.5, -160)
+container.Size = UDim2.new(0, 300, 0, 200)
+container.Position = UDim2.new(0.5, -150, 0.5, -100)
 container.BackgroundTransparency = 1
 container.Parent = bg
 
--- Logo
-local logoBg = Instance.new("Frame")
-logoBg.Size = UDim2.new(0, 70, 0, 70)
-logoBg.Position = UDim2.new(0.5, -35, 0, 0)
-logoBg.BackgroundColor3 = Color3.fromRGB(180, 20, 20)
-logoBg.BorderSizePixel = 0
-logoBg.Parent = container
+-- Status Text (Над полоской)
+local statusText = Instance.new("TextLabel")
+statusText.Size = UDim2.new(1, 0, 0, 20)
+statusText.Position = UDim2.new(0, 0, 0, -25)
+statusText.BackgroundTransparency = 1
+statusText.Text = "Initializing..."
+statusText.TextColor3 = Color3.fromRGB(200, 200, 200)
+statusText.TextSize = 12
+statusText.Font = Enum.Font.Gotham
+statusText.Parent = container
 
-local logoCorner = Instance.new("UICorner")
-logoCorner.CornerRadius = UDim.new(1, 0)
-logoCorner.Parent = logoBg
+-- Progress Bar Background
+local barBg = Instance.new("Frame")
+barBg.Size = UDim2.new(1, 0, 0, 4)
+barBg.Position = UDim2.new(0, 0, 0, 0)
+barBg.BackgroundColor3 = Color3.fromRGB(40, 35, 40)
+barBg.BorderSizePixel = 0
+barBg.Parent = container
 
-local logoGradient = Instance.new("UIGradient")
-logoGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 70, 70)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 0, 0)),
-})
-logoGradient.Rotation = 90
-logoGradient.Parent = logoBg
+local barCorner = Instance.new("UICorner")
+barCorner.CornerRadius = UDim.new(1, 0)
+barCorner.Parent = barBg
 
-local logoText = Instance.new("TextLabel")
-logoText.Size = UDim2.new(1, 0, 1, 0)
-logoText.BackgroundTransparency = 1
-logoText.Text = "G"
-logoText.TextColor3 = Color3.fromRGB(255, 255, 255)
-logoText.TextSize = 38
-logoText.Font = Enum.Font.GothamBlack
-logoText.Parent = logoBg
+-- Progress Bar Fill
+local barFill = Instance.new("Frame")
+barFill.Size = UDim2.new(0, 0, 1, 0)
+barFill.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+barFill.BorderSizePixel = 0
+barFill.Parent = barBg
 
--- Title
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, 0, 0, 30)
-title.Position = UDim2.new(0, 0, 0, 88)
-title.BackgroundTransparency = 1
-title.Text = "GRONDEX HUB"
-title.TextColor3 = Color3.fromRGB(255, 255, 255)
-title.TextSize = 24
-title.Font = Enum.Font.GothamBlack
-title.Parent = container
+local fillCorner = Instance.new("UICorner")
+fillCorner.CornerRadius = UDim.new(1, 0)
+fillCorner.Parent = barFill
 
--- Subtitle
-local subtitle = Instance.new("TextLabel")
-subtitle.Size = UDim2.new(1, 0, 0, 16)
-subtitle.Position = UDim2.new(0, 0, 0, 118)
-subtitle.BackgroundTransparency = 1
-subtitle.Text = "By Noxis"
-subtitle.TextColor3 = Color3.fromRGB(180, 100, 100)
-subtitle.TextSize = 13
-subtitle.Font = Enum.Font.Gotham
-subtitle.Parent = container
+-- Big G Letter
+local bigG = Instance.new("TextLabel")
+bigG.Size = UDim2.new(1, 0, 0, 120)
+bigG.Position = UDim2.new(0, 0, 0, 40)
+bigG.BackgroundTransparency = 1
+bigG.Text = "G"
+bigG.TextColor3 = Color3.fromRGB(255, 255, 255)
+bigG.TextSize = 110
+bigG.Font = Enum.Font.GothamBlack
+bigG.Parent = container
 
--- Circular Progress
-local ringContainer = Instance.new("Frame")
-ringContainer.Size = UDim2.new(0, 120, 0, 120)
-ringContainer.Position = UDim2.new(0.5, -60, 0, 160)
-ringContainer.BackgroundTransparency = 1
-ringContainer.Parent = container
-
-local ringBg = Instance.new("ImageLabel")
-ringBg.Size = UDim2.new(1, 0, 1, 0)
-ringBg.BackgroundTransparency = 1
-ringBg.Image = "rbxassetid://996834403"
-ringBg.ImageColor3 = Color3.fromRGB(40, 35, 40)
-ringBg.Parent = ringContainer
-
-local ringFill = Instance.new("ImageLabel")
-ringFill.Size = UDim2.new(1, 0, 1, 0)
-ringFill.BackgroundTransparency = 1
-ringFill.Image = "rbxassetid://996834403"
-ringFill.ImageColor3 = Color3.fromRGB(255, 60, 60)
-ringFill.ImageRectSize = Vector2.new(0, 100) -- Начинаем с 0
-ringFill.Parent = ringContainer
-
-local percentText = Instance.new("TextLabel")
-percentText.Size = UDim2.new(1, 0, 1, 0)
-percentText.BackgroundTransparency = 1
-percentText.Text = "0%"
-percentText.TextColor3 = Color3.fromRGB(255, 255, 255)
-percentText.TextSize = 22
-percentText.Font = Enum.Font.GothamBold
-percentText.Parent = ringContainer
-
--- Status
-local status = Instance.new("TextLabel")
-status.Size = UDim2.new(1, 0, 0, 18)
-status.Position = UDim2.new(0, 0, 0, 292)
-status.BackgroundTransparency = 1
-status.Text = "Initializing..."
-status.TextColor3 = Color3.fromRGB(180, 180, 180)
-status.TextSize = 13
-status.Font = Enum.Font.Gotham
-status.Parent = container
-
--- Version
+-- Version Label (В правом нижнем углу экрана)
 local versionLabel = Instance.new("TextLabel")
 versionLabel.Size = UDim2.new(0, 200, 0, 20)
 versionLabel.Position = UDim2.new(1, -210, 1, -30)
 versionLabel.BackgroundTransparency = 1
 versionLabel.Text = "v" .. VERSION
-versionLabel.TextColor3 = Color3.fromRGB(120, 120, 120)
+versionLabel.TextColor3 = Color3.fromRGB(100, 100, 100)
 versionLabel.TextSize = 12
 versionLabel.Font = Enum.Font.Gotham
 versionLabel.TextXAlignment = Enum.TextXAlignment.Right
 versionLabel.Parent = bg
 
 -- ============================================================
--- ANIMATIONS
+-- ANIMATIONS & LOGIC
 -- ============================================================
 TweenService:Create(bg, TweenInfo.new(0.4), {
     BackgroundTransparency = 0
 }):Play()
 
--- Logo Pulse
-task.spawn(function()
-    while gui.Parent do
-        local t1 = TweenService:Create(logoBg, TweenInfo.new(0.8, Enum.EasingStyle.Sine), {
-            Size = UDim2.new(0, 78, 0, 78),
-            Position = UDim2.new(0.5, -39, 0, -4),
-        })
-        t1:Play()
-        t1.Completed:Wait()
-        local t2 = TweenService:Create(logoBg, TweenInfo.new(0.8, Enum.EasingStyle.Sine), {
-            Size = UDim2.new(0, 70, 0, 70),
-            Position = UDim2.new(0.5, -35, 0, 0),
-        })
-        t2:Play()
-        t2.Completed:Wait()
-    end
-end)
-
--- Real Progress Bar
-local function setProgress(t)
-    percentText.Text = math.floor(t * 100) .. "%"
-    -- Анимируем заполнение кольца (имитация)
-    TweenService:Create(ringFill, TweenInfo.new(0.3), {
-        ImageRectSize = Vector2.new(100 * t, 100)
+local function setProgress(t, text)
+    statusText.Text = text or "Loading..."
+    TweenService:Create(barFill, TweenInfo.new(0.3), {
+        Size = UDim2.new(t, 0, 1, 0)
     }):Play()
 end
 
@@ -216,30 +133,25 @@ end
 -- ============================================================
 task.wait(0.4)
 
-status.Text = "Checking connection..."
-setProgress(0.1)
+setProgress(0.1, "Checking connection...")
 task.wait(0.2)
 
--- Проверка на наличие интернета (простой пинг)
 local success, _ = pcall(function() return game:HttpGet(BASE .. "README.md") end)
 if not success then
-    status.Text = "Error: No internet connection!"
-    status.TextColor3 = Color3.fromRGB(255, 50, 50)
+    statusText.Text = "Error: No internet connection!"
+    statusText.TextColor3 = Color3.fromRGB(255, 50, 50)
     return
 end
 
-status.Text = "Fetching main.lua..."
-setProgress(0.33)
+setProgress(0.33, "Fetching main.lua...")
 task.wait(0.3)
 local mainCode = fetch("main.lua")
 
-status.Text = "Fetching ui.lua..."
-setProgress(0.66)
+setProgress(0.66, "Fetching ui.lua...")
 task.wait(0.3)
 local uiCode = fetch("ui.lua")
 
-status.Text = "Launching..."
-setProgress(1)
+setProgress(1, "Launching...")
 task.wait(0.6)
 
 -- Fade out
