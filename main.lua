@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.3.0 (Added Visual Perks)
+    Version: 1.4.0 (Added Visual Perks & Direct Effects)
 
     WHAT THIS FILE DOES:
       Reads flags from _G.LazarusFlags (set by ui.lua) and
@@ -30,7 +30,7 @@ local ESP_REFRESH  = 1
 local AMMO_REFRESH = 0.2
 
 -- ==========================================
--- ДОБАВЛЯЕМ ФЛАГИ ДЛЯ ПЕРКОВ
+-- ФЛАГИ
 -- ==========================================
 _G.LazarusFlags = _G.LazarusFlags or {
     InstantKill = false,
@@ -44,7 +44,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
     Noclip      = false,
     Speed       = false,
     RainbowGun  = false,
-    -- Новые флаги для перков
+    -- Флаги для перков
     QuickRevive = false,
     DoubleTap   = false,
     SpeedCola   = false,
@@ -54,9 +54,6 @@ _G.LazarusFlags = _G.LazarusFlags or {
 local Flags = _G.LazarusFlags
 
 local hookedAmmo = {}
-
--- ... [Тут идет твой старый код с hookmetamethod, hookAmmoValue, killReloadVars, scanChar, scanReg, scanWorkspace, FOV, Speed, Noclip, ESP... ] ...
--- (Я его не менял, он остается как есть)
 
 local mt = getrawmetatable and getrawmetatable(game)
 if mt then
@@ -495,7 +492,6 @@ local function ToggleFakePerk(perkName, state)
     FixPerkOrder(perksBar)
 end
 
--- Цикл, который следит за флагами перков и вызывает функцию
 local PerkFlagsMap = {
     ["Quick Revive"] = "QuickRevive",
     ["Double Tap Root Beer"] = "DoubleTap",
@@ -513,4 +509,59 @@ task.spawn(function()
     end
 end)
 
-print("[Grondex Hub] main loaded")
+-- ==========================================
+-- ПРЯМОЕ ВОЗДЕЙСТВИЕ (ТЕСТ)
+-- ==========================================
+task.spawn(function()
+    while task.wait(0.5) do
+        local char = player.Character
+        if not char then continue end
+        
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        local backpack = player:FindFirstChild("Backpack")
+
+        -- 1. JUGGERNOG
+        if hum then
+            if Flags.Juggernog then
+                if hum.MaxHealth ~= 200 then
+                    hum.MaxHealth = 200
+                end
+                if hum.Health < 200 and hum.Health > 0 then
+                    hum.Health = 200
+                end
+            else
+                if hum.MaxHealth ~= 100 then
+                    hum.MaxHealth = 100
+                end
+            end
+        end
+
+        -- 2. MULE KICK
+        if backpack then
+            if Flags.MuleKick then
+                if backpack.MaxTools ~= 3 then
+                    pcall(function() backpack.MaxTools = 3 end)
+                end
+            else
+                if backpack.MaxTools ~= 2 then
+                    pcall(function() backpack.MaxTools = 2 end)
+                end
+            end
+        end
+    end
+end)
+
+-- 3. ХУК НА ЗДОРОВЬЕ
+if hookmetamethod and checkcaller then
+    local old
+    old = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
+        if not checkcaller() and self:IsA("Humanoid") and self.Parent == player.Character then
+            if key == "MaxHealth" and Flags.Juggernog and value < 200 then
+                return
+            end
+        end
+        return old(self, key, value)
+    end))
+end
+
+print("[Grondex Hub] main loaded — v1.4.0")
