@@ -1,33 +1,15 @@
 --[[
     ============================================================
-    Grondex Hub — Main Logic
+    Grondex Hub — UI Menu
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.1.0 (Added Fake Double Points)
+    Version: 2.2.0
     ============================================================
 --]]
 
 if not game:IsLoaded() then game.Loaded:Wait() end
 
-local Players    = game:GetService("Players")
-local Workspace  = game:GetService("Workspace")
-local RunService = game:GetService("RunService")
-local player     = Players.LocalPlayer
-
-local ONE_SHOT_DMG = 999999
-local MAX_AMMO     = 999
-
-local ZOMBIE_ESP_COLOR = Color3.fromRGB(255, 0, 0)
-local BOX_ESP_COLOR    = Color3.fromRGB(255, 255, 255)
-local PAP_ESP_COLOR    = Color3.fromRGB(100, 150, 255)
-
-local ESP_REFRESH  = 1
-local AMMO_REFRESH = 0.2
-
--- ==========================================
--- FLAGS
--- ==========================================
 _G.LazarusFlags = _G.LazarusFlags or {
     InstantKill = false,
     InfAmmo     = false,
@@ -45,570 +27,379 @@ _G.LazarusFlags = _G.LazarusFlags or {
     SpeedCola   = false,
     Juggernog   = false,
     MuleKick    = false,
-    FakeDoublePoints = false, -- Новый флаг
+    FakeDoublePoints = false,
+    FakeNuke = false,
 }
+
 local Flags = _G.LazarusFlags
 
--- ==========================================
--- TELEPORT COORDINATES (SCHOOL ONLY)
--- ==========================================
-local TeleportCoords = {
-    School_Power       = Vector3.new(-4.60, 20.20, 89.54), 
-    School_PaP         = Vector3.new(-55.10, 3.20, -34.70),
-    School_PaPKey      = Vector3.new(-22.67, 20.20, 106.21),
-    School_QuickRevive = Vector3.new(-29.51, 3.20, -16.75),
-    School_Juggernog   = Vector3.new(37.06, 3.20, -45.75),
-    School_DoubleTap   = Vector3.new(36.04, 20.20, 39.62),
-    School_MuleKick    = Vector3.new(-63.18, 20.20, -13.60),
-    School_SpeedCola   = Vector3.new(-74.01, 20.20, 65.32),
-    School_Cassette    = Vector3.new(0, 0, 0),
-}
+local WindUI = loadstring(game:HttpGet(
+    "https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"
+))()
 
--- ==========================================
--- CORE LOGIC
--- ==========================================
-local hookedAmmo = {}
+local Window = WindUI:CreateWindow({
+    Title       = "Grondex Hub",
+    Icon        = "skull",
+    Author      = "By Noxis",
+    Folder      = "GrondexHub",
+    Size        = UDim2.fromOffset(500, 520),
+    Transparent = true,
+    Theme       = "Dark",
+    Resizable   = true,
+})
 
-local mt = getrawmetatable and getrawmetatable(game)
-if mt then
-    local oldNamecall = mt.__namecall
-    setreadonly(mt, false)
-    mt.__namecall = newcclosure(function(self, ...)
-        local method = getnamecallmethod()
-        if method == "FireServer" and self.Name == "Damage" and Flags.InstantKill then
-            local args = {...}
-            if type(args[1]) == "table" and args[1]["Damage"] ~= nil then
-                args[1]["Damage"] = ONE_SHOT_DMG
-                return oldNamecall(self, unpack(args))
-            end
-        end
-        return oldNamecall(self, ...)
-    end)
-    setreadonly(mt, true)
-end
+local MainTab = Window:Tab({ Title = "Main", Icon = "home" })
 
-local function hookAmmoValue(v)
-    if not v or hookedAmmo[v] then return end
-    if not (v:IsA("IntValue") or v:IsA("NumberValue")) then return end
-    local n = v.Name:lower()
-    if n:find("ammo") or n:find("mag") or n:find("clip") then
-        v.Value = MAX_AMMO
-        hookedAmmo[v] = v.Changed:Connect(function()
-            if Flags.InfAmmo and v.Parent and v.Value < MAX_AMMO then
-                v.Value = MAX_AMMO
-            end
-        end)
-    end
-end
+MainTab:Toggle({
+    Title    = "Instant Kill",
+    Desc     = "Zombies die from one bullet",
+    Icon     = "sword",
+    Value    = false,
+    Callback = function(state) Flags.InstantKill = state end,
+})
 
-local function killReloadVars(tool)
-    if not Flags.InfAmmo then return end
-    if not tool or not tool:IsA("Tool") then return end
-    pcall(function()
-        for _, v in ipairs(tool:GetDescendants()) do
-            if v:IsA("BoolValue") then
-                local n = v.Name:lower()
-                if n:find("reload") or n:find("reloading") then
-                    v.Value = false
-                end
-            end
-            if (v:IsA("NumberValue") or v:IsA("IntValue")) then
-                local n = v.Name:lower()
-                if n:find("reload") and not n:find("time") then
-                    v.Value = 0
-                end
-            end
-        end
-    end)
-end
+MainTab:Toggle({
+    Title    = "Infinite Ammo",
+    Desc     = "Magazine always full, no reload",
+    Icon     = "package",
+    Value    = false,
+    Callback = function(state) Flags.InfAmmo = state end,
+})
 
-local function scanChar(char)
-    if not char or not Flags.InfAmmo then return end
-    for _, d in ipairs(char:GetDescendants()) do
-        hookAmmoValue(d)
-    end
-    local tool = char:FindFirstChildOfClass("Tool")
-    if tool then killReloadVars(tool) end
-end
+MainTab:Toggle({
+    Title    = "No Recoil",
+    Desc     = "Camera stays stable while shooting",
+    Icon     = "crosshair",
+    Value    = false,
+    Callback = function(state) Flags.NoRecoil = state end,
+})
 
-local hasGetreg = getreg ~= nil
-local function scanReg()
-    if not hasGetreg or not Flags.InfAmmo then return end
-    pcall(function()
-        for _, v in next, getreg() do
-            if type(v) == "table" then
-                pcall(function()
-                    if rawget(v, "Ammo") ~= nil then rawset(v, "Ammo", MAX_AMMO) end
-                    if rawget(v, "CurrentAmmo") ~= nil then rawset(v, "CurrentAmmo", MAX_AMMO) end
-                    if rawget(v, "MagAmmo") ~= nil then rawset(v, "MagAmmo", MAX_AMMO) end
-                    if rawget(v, "Clip") ~= nil then rawset(v, "Clip", MAX_AMMO) end
-                end)
-            end
-        end
-    end)
-end
+local PerksTab = Window:Tab({ Title = "Perks", Icon = "beer" })
 
-local function scanWorkspace()
-    if not Flags.InfAmmo then return end
-    pcall(function()
-        for _, v in ipairs(Workspace:GetDescendants()) do
-            if (v:IsA("IntValue") or v:IsA("NumberValue")) then
-                local n = v.Name:lower()
-                if n:find("ammo") or n:find("mag") or n:find("clip") then
-                    v.Value = MAX_AMMO
-                end
-            end
-        end
-    end)
-end
+PerksTab:Toggle({
+    Title    = "Quick Revive",
+    Desc     = "Visual icon in HUD",
+    Icon     = "heart",
+    Value    = false,
+    Callback = function(state) Flags.QuickRevive = state end,
+})
 
-player.CharacterAdded:Connect(function(char)
-    for v, conn in pairs(hookedAmmo) do
-        pcall(function() conn:Disconnect() end)
-        hookedAmmo[v] = nil
-    end
-    task.wait(0.5)
-    scanChar(char)
-    char.ChildAdded:Connect(function(c)
-        if c:IsA("Tool") then
-            task.wait(0.3)
-            scanChar(char)
-        end
-    end)
-end)
+PerksTab:Toggle({
+    Title    = "Double Tap Root Beer",
+    Desc     = "Visual icon in HUD",
+    Icon     = "zap",
+    Value    = false,
+    Callback = function(state) Flags.DoubleTap = state end,
+})
 
-if player.Character then
-    scanChar(player.Character)
-    player.Character.ChildAdded:Connect(function(c)
-        if c:IsA("Tool") then
-            task.wait(0.3)
-            scanChar(player.Character)
-        end
-    end)
-end
+PerksTab:Toggle({
+    Title    = "Speed Cola",
+    Desc     = "Visual icon in HUD",
+    Icon     = "wind",
+    Value    = false,
+    Callback = function(state) Flags.SpeedCola = state end,
+})
 
-task.spawn(function()
-    while task.wait(AMMO_REFRESH) do
-        if not Flags.InfAmmo then continue end
-        local char = player.Character
-        if char then
-            local tool = char:FindFirstChildOfClass("Tool")
-            if tool then
-                for _, d in ipairs(tool:GetDescendants()) do
-                    hookAmmoValue(d)
-                end
-                killReloadVars(tool)
-            end
-        end
-    end
-end)
+PerksTab:Toggle({
+    Title    = "Juggernog",
+    Desc     = "Visual icon in HUD",
+    Icon     = "shield",
+    Value    = false,
+    Callback = function(state) Flags.Juggernog = state end,
+})
 
-task.spawn(function()
-    while task.wait(0.5) do scanReg() end
-end)
+PerksTab:Toggle({
+    Title    = "Mule Kick",
+    Desc     = "Visual icon in HUD",
+    Icon     = "box",
+    Value    = false,
+    Callback = function(state) Flags.MuleKick = state end,
+})
 
-task.spawn(function()
-    while task.wait(1) do
-        local char = player.Character
-        if char then scanChar(char) end
-        scanWorkspace()
-    end
-end)
+local TeleportTab = Window:Tab({ Title = "Teleports", Icon = "map-pin" })
 
-local originalFOV = Workspace.CurrentCamera.FieldOfView
+TeleportTab:Paragraph({
+    Title = "Graduation (School)",
+    Desc  = "Teleports for the School map"
+})
 
-RunService.RenderStepped:Connect(function()
-    local cam = Workspace.CurrentCamera
-    if not cam then return end
-    if Flags.FOVEnabled then
-        pcall(function() cam.FieldOfView = Flags.FOVValue end)
-    else
-        pcall(function() cam.FieldOfView = originalFOV end)
-    end
-end)
+TeleportTab:Button({
+    Title    = "Power Switch",
+    Desc     = "Teleport to the power switch",
+    Icon     = "power",
+    Callback = function() TeleportToCoords("School_Power") end,
+})
 
-RunService.RenderStepped:Connect(function()
-    local char = player.Character
-    if not char then return end
+TeleportTab:Button({
+    Title    = "Pack-a-Punch",
+    Desc     = "Teleport to the upgrade machine",
+    Icon     = "zap",
+    Callback = function() TeleportToCoords("School_PaP") end,
+})
 
-    local hum = char:FindFirstChildOfClass("Humanoid")
-    if hum then
-        if Flags.Speed and hum.WalkSpeed ~= 60 then
-            hum.WalkSpeed = 60
-        elseif not Flags.Speed and hum.WalkSpeed ~= 16 then
-            hum.WalkSpeed = 16
-        end
-    end
+TeleportTab:Button({
+    Title    = "Pack-a-Punch Key",
+    Desc     = "Teleport to the key",
+    Icon     = "key",
+    Callback = function() TeleportToCoords("School_PaPKey") end,
+})
 
-    if Flags.Noclip then
-        for _, p in ipairs(char:GetDescendants()) do
-            if p:IsA("BasePart") then p.CanCollide = false end
-        end
-    end
-end)
+TeleportTab:Button({
+    Title    = "Mystery Box",
+    Desc     = "Teleport to the Mystery Box",
+    Icon     = "box",
+    Callback = function() TeleportToCoords("School_MysteryBox") end,
+})
 
--- ==========================================
--- ESP LOGIC
--- ==========================================
-local zombieCache = {}
+TeleportTab:Button({
+    Title    = "Quick Revive",
+    Desc     = "Teleport to Quick Revive machine",
+    Icon     = "heart",
+    Callback = function() TeleportToCoords("School_QuickRevive") end,
+})
 
-local function applyZombieESP(model)
-    if zombieCache[model] then return end
-    if not model:IsA("Model") then return end
-    if Players:GetPlayerFromCharacter(model) then return end
-    if not model:FindFirstChildOfClass("Humanoid") then return end
-    local hl = Instance.new("Highlight")
-    hl.FillColor = ZOMBIE_ESP_COLOR
-    hl.OutlineColor = ZOMBIE_ESP_COLOR
-    hl.FillTransparency = 1
-    hl.OutlineTransparency = 0
-    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-    hl.Adornee = model
-    hl.Parent = game:GetService("CoreGui")
-    zombieCache[model] = hl
-end
+TeleportTab:Button({
+    Title    = "Juggernog",
+    Desc     = "Teleport to Juggernog machine",
+    Icon     = "shield",
+    Callback = function() TeleportToCoords("School_Juggernog") end,
+})
 
-task.spawn(function()
-    while task.wait(ESP_REFRESH) do
-        if Flags.ZombieESP then
-            pcall(function()
-                local baddies = Workspace:FindFirstChild("Baddies")
-                if baddies then
-                    for _, m in ipairs(baddies:GetChildren()) do
-                        if m:IsA("Model") then applyZombieESP(m) end
-                    end
-                end
-            end)
-            for model, hl in pairs(zombieCache) do
-                if not model.Parent or not hl.Parent then
-                    pcall(function() hl:Destroy() end)
-                    zombieCache[model] = nil
-                end
-            end
-        else
-            for model, hl in pairs(zombieCache) do
-                pcall(function() hl:Destroy() end)
-                zombieCache[model] = nil
-            end
-        end
-    end
-end)
+TeleportTab:Button({
+    Title    = "Double Tap",
+    Desc     = "Teleport to Double Tap machine",
+    Icon     = "zap",
+    Callback = function() TeleportToCoords("School_DoubleTap") end,
+})
 
-local boxHighlight = nil
+TeleportTab:Button({
+    Title    = "Speed Cola",
+    Desc     = "Teleport to Speed Cola machine",
+    Icon     = "wind",
+    Callback = function() TeleportToCoords("School_SpeedCola") end,
+})
 
-local function findActiveBox()
-    for _, v in ipairs(Workspace:GetDescendants()) do
-        if v:IsA("Model") and v.Name == "MysteryBox" then
-            return v
-        end
-    end
-    return nil
-end
+TeleportTab:Button({
+    Title    = "Mule Kick",
+    Desc     = "Teleport to Mule Kick machine",
+    Icon     = "box",
+    Callback = function() TeleportToCoords("School_MuleKick") end,
+})
 
-task.spawn(function()
-    while task.wait(0.5) do
-        if not Flags.BoxESP then
-            if boxHighlight then boxHighlight:Destroy(); boxHighlight = nil end
-            continue
-        end
-        local box = findActiveBox()
-        if box then
-            if not boxHighlight or boxHighlight.Adornee ~= box then
-                if boxHighlight then boxHighlight:Destroy() end
-                boxHighlight = Instance.new("Highlight")
-                boxHighlight.FillColor = BOX_ESP_COLOR
-                boxHighlight.OutlineColor = BOX_ESP_COLOR
-                boxHighlight.FillTransparency = 1
-                boxHighlight.OutlineTransparency = 0
-                boxHighlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                boxHighlight.Adornee = box
-                boxHighlight.Parent = game:GetService("CoreGui")
-            end
-            boxHighlight.Enabled = true
-        else
-            if boxHighlight then boxHighlight.Enabled = false end
-        end
-    end
-end)
+TeleportTab:Button({
+    Title    = "Cassette (Badge)",
+    Desc     = "Teleport to the Cassette",
+    Icon     = "music",
+    Callback = function() TeleportToCoords("School_Cassette") end,
+})
 
-local papHighlight = nil
+local VisualTab = Window:Tab({ Title = "Visual", Icon = "eye" })
 
-local function findActivePaP()
-    for _, v in ipairs(Workspace:GetDescendants()) do
-        if v:IsA("Model") then
-            local n = v.Name:lower()
-            if n:find("packapunch") or n:find("pack-a-punch") or n:find("pack_a_punch") or n == "pap" then
-                return v
-            end
-        end
-    end
-    return nil
-end
+VisualTab:Toggle({
+    Title    = "FOV Changer",
+    Desc     = "Change your field of view",
+    Icon     = "maximize",
+    Value    = false,
+    Callback = function(state) Flags.FOVEnabled = state end,
+})
 
-task.spawn(function()
-    while task.wait(ESP_REFRESH) do
-        if not Flags.PaPESP then
-            if papHighlight then papHighlight:Destroy(); papHighlight = nil end
-            continue
-        end
-        local pap = findActivePaP()
-        if pap then
-            if not papHighlight or papHighlight.Adornee ~= pap then
-                if papHighlight then papHighlight:Destroy() end
-                papHighlight = Instance.new("Highlight")
-                papHighlight.FillColor = PAP_ESP_COLOR
-                papHighlight.OutlineColor = PAP_ESP_COLOR
-                papHighlight.FillTransparency = 1
-                papHighlight.OutlineTransparency = 0
-                papHighlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-                papHighlight.Adornee = pap
-                papHighlight.Parent = game:GetService("CoreGui")
-            end
-            papHighlight.Enabled = true
-        else
-            if papHighlight then papHighlight.Enabled = false end
-        end
-    end
-end)
+VisualTab:Slider({
+    Title    = "FOV Value",
+    Desc     = "Field of view (60 - 120)",
+    Icon     = "move",
+    Value    = { Min = 60, Max = 120, Default = 70 },
+    Callback = function(value) Flags.FOVValue = value end,
+})
 
--- ==========================================
--- RAINBOW GUN & NO RECOIL
--- ==========================================
-task.spawn(function()
-    while task.wait(0.1) do
-        if Flags.RainbowGun then
-            local char = player.Character
-            if char then
-                local tool = char:FindFirstChildOfClass("Tool")
-                if tool then
-                    local hue = tick() % 5 / 5
-                    local color = Color3.fromHSV(hue, 1, 1)
-                    pcall(function()
-                        for _, d in ipairs(tool:GetDescendants()) do
-                            if d:IsA("BasePart") then
-                                d.Color = color
-                            end
-                        end
-                    end)
-                end
-            end
-        end
-    end
-end)
+VisualTab:Divider()
 
-if hookmetamethod and checkcaller then
-    local old
-    old = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
-        if not checkcaller() and key == "CFrame" and self == workspace.CurrentCamera and Flags.NoRecoil then
-            local cur = workspace.CurrentCamera.CFrame
-            local diff = (value.Position - cur.Position).Magnitude
-            if diff < 0.01 then
-                return
-            end
-        end
-        return old(self, key, value)
-    end))
-end
+VisualTab:Toggle({
+    Title    = "Rainbow Gun",
+    Desc     = "Weapon changes colors (visual only)",
+    Icon     = "sparkles",
+    Value    = false,
+    Callback = function(state) Flags.RainbowGun = state end,
+})
 
--- ==========================================
--- VISUAL PERKS
--- ==========================================
-local PerkImages = {
-    ["Quick Revive"] = "rbxassetid://117533067630441",
-    ["Double Tap Root Beer"] = "rbxassetid://135795018733117",
-    ["Juggernog"] = "rbxassetid://131107751718470",
-    ["Speed Cola"] = "rbxassetid://98657567920018",
-    ["Mule Kick"] = "rbxassetid://86676370658126",
-}
+local EspTab = Window:Tab({ Title = "ESP", Icon = "scan" })
 
-local function FixPerkOrder(perksBar)
-    local correctOrder = {
-        ["Quick Revive"] = 1,
-        ["Double Tap Root Beer"] = 2,
-        ["Speed Cola"] = 3,
-        ["Juggernog"] = 4,
-        ["Mule Kick"] = 5
-    }
+EspTab:Toggle({
+    Title    = "Zombie ESP",
+    Desc     = "Red outline around zombies",
+    Icon     = "skull",
+    Value    = false,
+    Callback = function(state) Flags.ZombieESP = state end,
+})
 
-    for _, child in pairs(perksBar:GetChildren()) do
-        if child:IsA("Frame") and child:FindFirstChild("Icon") then
-            local name = child.Name
-            if correctOrder[name] then
-                child.LayoutOrder = correctOrder[name]
-            else
-                child.LayoutOrder = 10 
-            end
-        end
-    end
-end
+EspTab:Toggle({
+    Title    = "Mystery Box ESP",
+    Desc     = "White outline around the Mystery Box",
+    Icon     = "box",
+    Value    = false,
+    Callback = function(state) Flags.BoxESP = state end,
+})
 
-local function ToggleFakePerk(perkName, state)
-    local playerGui = player:FindFirstChild("PlayerGui")
-    local backpack = player:FindFirstChild("Backpack")
-    if not playerGui or not backpack then return end
+EspTab:Toggle({
+    Title    = "Pack-a-Punch ESP",
+    Desc     = "Blue outline around Pack-a-Punch",
+    Icon     = "zap",
+    Value    = false,
+    Callback = function(state) Flags.PaPESP = state end,
+})
 
-    local HUD = playerGui:FindFirstChild("HUD")
-    if not HUD then return end
-    local perksBar = HUD:FindFirstChild("PerksBar")
-    if not perksBar then return end
-    
-    local backpackPerks = backpack:FindFirstChild("Perks")
-    if not backpackPerks then
-        backpackPerks = Instance.new("Folder")
-        backpackPerks.Name = "Perks"
-        backpackPerks.Parent = backpack
-    end
+local MiscTab = Window:Tab({ Title = "Misc", Icon = "settings-2" })
 
-    if state then
-        if not backpackPerks:FindFirstChild(perkName) then
-            local bool = Instance.new("BoolValue")
-            bool.Name = perkName
-            bool.Value = true
-            bool.Parent = backpackPerks
-        end
+MiscTab:Toggle({
+    Title    = "Speed",
+    Desc     = "Move faster than normal",
+    Icon     = "wind",
+    Value    = false,
+    Callback = function(state) Flags.Speed = state end,
+})
 
-        if not perksBar:FindFirstChild(perkName) then
-            local imageId = PerkImages[perkName] or "rbxassetid://0"
-            
-            local template = nil
-            for _, child in pairs(perksBar:GetChildren()) do
-                if child:IsA("Frame") and child:FindFirstChild("Icon") then
-                    template = child
-                    break
-                end
-            end
+MiscTab:Toggle({
+    Title    = "Noclip",
+    Desc     = "Walk through walls",
+    Icon     = "ghost",
+    Value    = false,
+    Callback = function(state) Flags.Noclip = state end,
+})
 
-            local newPerk
-            if template then
-                newPerk = template:Clone()
-                newPerk.Name = perkName
-                newPerk:FindFirstChild("Icon").Image = imageId
-            else
-                newPerk = Instance.new("Frame")
-                newPerk.Name = perkName
-                newPerk.Size = UDim2.new(0, 45, 0, 45) 
-                newPerk.BackgroundTransparency = 1
-                
-                local icon = Instance.new("ImageLabel")
-                icon.Name = "Icon"
-                icon.Size = UDim2.new(1, 0, 1, 0)
-                icon.BackgroundTransparency = 1
-                icon.Image = imageId
-                icon.Parent = newPerk
-            end
-            
-            newPerk.Parent = perksBar
-        end
-    else
-        local bool = backpackPerks:FindFirstChild(perkName)
-        if bool then bool:Destroy() end
+MiscTab:Toggle({
+    Title    = "Fake Double Points",
+    Desc     = "Tries to multiply points",
+    Icon     = "star",
+    Value    = false,
+    Callback = function(state) Flags.FakeDoublePoints = state end,
+})
 
-        local iconFrame = perksBar:FindFirstChild(perkName)
-        if iconFrame then iconFrame:Destroy() end
-    end
-    
-    task.wait(0.1)
-    FixPerkOrder(perksBar)
-end
+MiscTab:Toggle({
+    Title    = "Fake Nuclear Bomb",
+    Desc     = "Tries to kill all zombies",
+    Icon     = "bomb",
+    Value    = false,
+    Callback = function(state) Flags.FakeNuke = state end,
+})
 
-local PerkFlagsMap = {
-    ["Quick Revive"] = "QuickRevive",
-    ["Double Tap Root Beer"] = "DoubleTap",
-    ["Speed Cola"] = "SpeedCola",
-    ["Juggernog"] = "Juggernog",
-    ["Mule Kick"] = "MuleKick"
-}
+MiscTab:Divider()
 
-task.spawn(function()
-    while task.wait(0.5) do
-        for perkName, flagName in pairs(PerkFlagsMap) do
-            local isEnabled = Flags[flagName]
-            ToggleFakePerk(perkName, isEnabled)
-        end
-    end
-end)
+MiscTab:Button({
+    Title    = "Unload Script",
+    Desc     = "Turns off everything and closes the menu",
+    Icon     = "power",
+    Callback = function()
+        Flags.InstantKill = false
+        Flags.InfAmmo     = false
+        Flags.NoRecoil    = false
+        Flags.FOVEnabled  = false
+        Flags.ZombieESP   = false
+        Flags.BoxESP      = false
+        Flags.PaPESP      = false
+        Flags.Noclip      = false
+        Flags.Speed       = false
+        Flags.RainbowGun  = false
+        Flags.QuickRevive = false
+        Flags.DoubleTap   = false
+        Flags.SpeedCola   = false
+        Flags.Juggernog   = false
+        Flags.MuleKick    = false
+        Flags.FakeDoublePoints = false
+        Flags.FakeNuke = false
+        pcall(function() Window:Destroy() end)
+    end,
+})
 
--- ==========================================
--- FAKE DOUBLE POINTS
--- ==========================================
-task.spawn(function()
-    while task.wait(0.5) do
-        if Flags.FakeDoublePoints then
-            local clientRemotes = game.ReplicatedStorage:FindFirstChild("ClientRemotes")
-            if clientRemotes then
-                local clientDiff = clientRemotes:FindFirstChild("ClientDiff")
-                if clientDiff then
-                    -- Пытаемся отправить сигнал на сервер
-                    pcall(function()
-                        clientDiff:FireServer("AddPoints", 999999)
-                        clientDiff:FireServer("Kill", 999999)
-                        clientDiff:FireServer("Headshot", 999999)
-                    end)
-                end
-            end
-            
-            -- Пытаемся локально включить Double Points
-            local powerUps = game.Workspace:FindFirstChild("PowerUps")
-            if powerUps then
-                local doublePoints = powerUps:FindFirstChild("DoublePoints")
-                if doublePoints then
-                    -- Если бы у нас был доступ к его свойствам, мы бы их меняли
-                    -- Но пока просто проверяем
-                end
-            end
-        end
-    end
-end)
+local CreditsTab = Window:Tab({ Title = "Credits", Icon = "users" })
 
--- ==========================================
--- TELEPORT FUNCTIONS
--- ==========================================
-function TeleportToMysteryBox()
-    local char = player.Character
-    if not char then return end
-    local hrp = char:FindFirstChild("HumanoidRootPart")
-    if not hrp then return end
+CreditsTab:Paragraph({
+    Title = "Grondex Hub",
+    Desc  = "A Project Lazarus: ZOMBIES script built for mobile and PC.",
+})
 
-    local targetBox = nil
-    for _, v in ipairs(Workspace:GetDescendants()) do
-        if v:IsA("Model") and v.Name:find("MysteryBox") then
-            targetBox = v
-            break
-        end
-    end
+CreditsTab:Divider()
 
-    if targetBox then
-        local boxPart = targetBox:FindFirstChildWhichIsA("BasePart")
-        if boxPart then
-            local forwardOffset = boxPart.CFrame.LookVector * 4
-            local targetPos = boxPart.Position + forwardOffset
-            hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, 3, 0))
-            print("[Teleport] Teleported to Mystery Box")
-        end
-    else
-        warn("[Teleport] Mystery Box not found in Workspace!")
-    end
-end
+CreditsTab:Paragraph({
+    Title = "Creator",
+    Desc  = "Noxis-spec\nGitHub: github.com/Noxis-spec",
+})
 
-function TeleportToCoords(coordName)
-    if coordName == "School_MysteryBox" then
-        TeleportToMysteryBox()
-        return
-    end
-    
-    local targetPos = TeleportCoords[coordName]
-    if not targetPos then 
-        warn("[Teleport] Coordinates not found for:", coordName)
-        return 
-    end
+CreditsTab:Divider()
 
-    local char = player.Character
-    if not char then return end
-    local hrp = char:FindFirstChild("HumanoidRootPart")
-    if not hrp then return end
+CreditsTab:Paragraph({
+    Title = "Script Logic",
+    Desc  = "Noxis-spec",
+})
 
-    hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, 3, 0))
-    print("[Teleport] Teleported to:", coordName)
-end
+CreditsTab:Paragraph({
+    Title = "UI Design",
+    Desc  = "Noxis-spec\nPowered by WindUI (Footagesus)",
+})
 
-print("[Grondex Hub] main loaded — v2.1.0")
+CreditsTab:Paragraph({
+    Title = "Testing",
+    Desc  = "Noxis-spec",
+})
+
+CreditsTab:Divider()
+
+CreditsTab:Paragraph({
+    Title = "Special Thanks",
+    Desc  = "WindUI by Footagesus\nRoblox Lua community",
+})
+
+local AboutTab = Window:Tab({ Title = "About", Icon = "info" })
+
+AboutTab:Paragraph({
+    Title = "About Grondex Hub",
+    Desc  = "All-in-one script for Project Lazarus: ZOMBIES. Built to make the game more fun and less grindy. Works on mobile and PC.",
+})
+
+AboutTab:Divider()
+
+AboutTab:Paragraph({
+    Title = "Version",
+    Desc  = "2.2.0",
+})
+
+AboutTab:Paragraph({
+    Title = "Author",
+    Desc  = "Noxis-spec",
+})
+
+AboutTab:Paragraph({
+    Title = "Repository",
+    Desc  = "github.com/Noxis-spec/project-lazarus-script",
+})
+
+AboutTab:Paragraph({
+    Title = "Tested On",
+    Desc  = "Arceus X Neo, Delta, Xeno",
+})
+
+AboutTab:Paragraph({
+    Title = "Requirements",
+    Desc  = "Executor with hookmetamethod, getrawmetatable, getreg support.",
+})
+
+AboutTab:Divider()
+
+AboutTab:Paragraph({
+    Title = "Features",
+    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports, Fake Double Points, Fake Nuke",
+})
+
+AboutTab:Divider()
+
+AboutTab:Paragraph({
+    Title = "Warning",
+    Desc  = "Using this script violates Roblox Terms of Service. Use on alternate accounts only. The author is not responsible for any bans.",
+})
+
+AboutTab:Divider()
+
+AboutTab:Paragraph({
+    Title = "License",
+    Desc  = "Free to use, modify and redistribute. Attribution appreciated but not required.",
+})
+
+print("[Grondex Hub] UI loaded — v2.2.0")
