@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.4.0 (Triggerbot)
+    Version: 2.5.0 (Perk ESP)
     ============================================================
 --]]
 
@@ -26,6 +26,15 @@ local PAP_ESP_COLOR    = Color3.fromRGB(100, 150, 255)
 local ESP_REFRESH  = 1
 local AMMO_REFRESH = 0.2
 
+-- Цвета для машин перков
+local PERK_COLORS = {
+    ["Juggernog"] = Color3.fromRGB(255, 0, 0),       -- Красный
+    ["Speed Cola"] = Color3.fromRGB(0, 255, 0),      -- Зеленый
+    ["Quick Revive"] = Color3.fromRGB(0, 150, 255),  -- Синий
+    ["Double Tap"] = Color3.fromRGB(255, 255, 0),    -- Желтый
+    ["Mule Kick"] = Color3.fromRGB(150, 0, 255)      -- Фиолетовый
+}
+
 -- ==========================================
 -- FLAGS
 -- ==========================================
@@ -38,6 +47,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
     ZombieESP   = false,
     BoxESP      = false,
     PaPESP      = false,
+    PerkESP     = false, -- Новый флаг
     Noclip      = false,
     Speed       = false,
     RainbowGun  = false,
@@ -374,6 +384,53 @@ task.spawn(function()
 end)
 
 -- ==========================================
+-- PERK ESP (MACHINES)
+-- ==========================================
+local perkCache = {}
+
+local function applyPerkESP(model, color)
+    if perkCache[model] then return end
+    if not model:IsA("Model") then return end
+    local hl = Instance.new("Highlight")
+    hl.FillColor = color
+    hl.OutlineColor = color
+    hl.FillTransparency = 1
+    hl.OutlineTransparency = 0
+    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    hl.Adornee = model
+    hl.Parent = game:GetService("CoreGui")
+    perkCache[model] = hl
+end
+
+task.spawn(function()
+    while task.wait(1) do
+        if Flags.PerkESP then
+            local interactFolder = Workspace:FindFirstChild("Interact")
+            if interactFolder then
+                for perkName, color in pairs(PERK_COLORS) do
+                    local perkModel = interactFolder:FindFirstChild(perkName)
+                    if perkModel then
+                        applyPerkESP(perkModel, color)
+                    end
+                end
+            end
+            -- Удаляем хайлайты, если машинка пропала
+            for model, hl in pairs(perkCache) do
+                if not model.Parent or not hl.Parent then
+                    pcall(function() hl:Destroy() end)
+                    perkCache[model] = nil
+                end
+            end
+        else
+            for model, hl in pairs(perkCache) do
+                pcall(function() hl:Destroy() end)
+                perkCache[model] = nil
+            end
+        end
+    end
+end)
+
+-- ==========================================
 -- RAINBOW GUN & NO RECOIL
 -- ==========================================
 task.spawn(function()
@@ -565,7 +622,7 @@ task.spawn(function()
             local baddies = Workspace:FindFirstChild("Baddies")
             if baddies then
                 local closestZombie = nil
-                local shortestDist = 30 -- Радиус действия (30 стадов)
+                local shortestDist = 30
 
                 for _, zombie in ipairs(baddies:GetChildren()) do
                     if zombie:IsA("Model") then
@@ -582,10 +639,7 @@ task.spawn(function()
                 end
 
                 if closestZombie then
-                    -- Наводим камеру на зомби
                     workspace.CurrentCamera.CFrame = CFrame.new(workspace.CurrentCamera.CFrame.Position, closestZombie.Position)
-                    
-                    -- Эмуляция клика (выстрела)
                     VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, game, 0)
                     task.wait(0.05)
                     VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, game, 0)
@@ -646,4 +700,4 @@ function TeleportToCoords(coordName)
     print("[Teleport] Teleported to:", coordName)
 end
 
-print("[Grondex Hub] main loaded — v2.4.0")
+print("[Grondex Hub] main loaded — v2.5.0")
