@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.3.2 (Stable, No Triggerbot)
+    Version: 2.4.0
     ============================================================
 --]]
 
@@ -28,6 +28,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
     Juggernog   = false,
     MuleKick    = false,
     DoublePoints = false,
+    Triggerbot  = false,
 }
 
 local Flags = _G.LazarusFlags
@@ -55,6 +56,14 @@ MainTab:Toggle({
     Icon     = "sword",
     Value    = false,
     Callback = function(state) Flags.InstantKill = state end,
+})
+
+MainTab:Toggle({
+    Title    = "Triggerbot (Auto-Shoot)",
+    Desc     = "Automatically aims and shoots nearby zombies",
+    Icon     = "target",
+    Value    = false,
+    Callback = function(state) Flags.Triggerbot = state end,
 })
 
 MainTab:Toggle({
@@ -295,6 +304,7 @@ MiscTab:Button({
         Flags.Juggernog   = false
         Flags.MuleKick    = false
         Flags.DoublePoints = false
+        Flags.Triggerbot  = false
         pcall(function() Window:Destroy() end)
     end,
 })
@@ -348,7 +358,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Version",
-    Desc  = "2.3.2",
+    Desc  = "2.4.0",
 })
 
 AboutTab:Paragraph({
@@ -375,7 +385,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Features",
-    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports, Double Points",
+    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports, Double Points, Triggerbot",
 })
 
 AboutTab:Divider()
@@ -392,4 +402,4 @@ AboutTab:Paragraph({
     Desc  = "Free to use, modify and redistribute. Attribution appreciated but not required.",
 })
 
-print("[Grondex Hub] UI loaded — v2.3.2")
+print("[Grondex Hub] UI loaded — v2.4.0")
