@@ -4,12 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.6.0 (Added Auto-Buy Perk Button)
-
-    WHAT THIS FILE DOES:
-      Creates the WindUI menu with tabs for every feature.
-      Each toggle flips a flag inside _G.LazarusFlags, which
-      main.lua reads every frame to decide what to do.
+    Version: 1.8.0 (Added Teleports Tab)
     ============================================================
 --]]
 
@@ -27,7 +22,6 @@ _G.LazarusFlags = _G.LazarusFlags or {
     Noclip      = false,
     Speed       = false,
     RainbowGun  = false,
-    -- Perk Flags
     QuickRevive = false,
     DoubleTap   = false,
     SpeedCola   = false,
@@ -121,6 +115,67 @@ PerksTab:Toggle({
     Callback = function(state) Flags.MuleKick = state end,
 })
 
+-- TELEPORTS TAB (NEW)
+local TeleportTab = Window:Tab({ Title = "Teleports", Icon = "map-pin" })
+
+TeleportTab:Button({
+    Title    = "Mystery Box",
+    Desc     = "Teleport to the Mystery Box",
+    Icon     = "box",
+    Callback = function() TeleportTo("MysteryBox") end,
+})
+
+TeleportTab:Button({
+    Title    = "Pack-a-Punch",
+    Desc     = "Teleport to the Pack-a-Punch machine",
+    Icon     = "zap",
+    Callback = function() TeleportTo("Pack-a-Punch") end, -- Или TeleportTo("PaP")
+})
+
+TeleportTab:Button({
+    Title    = "Power Switch",
+    Desc     = "Teleport to the power switch",
+    Icon     = "power",
+    Callback = function() TeleportToPower() end,
+})
+
+TeleportTab:Divider()
+
+TeleportTab:Button({
+    Title    = "Juggernog",
+    Desc     = "Teleport to Juggernog machine",
+    Icon     = "shield",
+    Callback = function() TeleportTo("Juggernog") end,
+})
+
+TeleportTab:Button({
+    Title    = "Speed Cola",
+    Desc     = "Teleport to Speed Cola machine",
+    Icon     = "wind",
+    Callback = function() TeleportTo("Speed Cola") end,
+})
+
+TeleportTab:Button({
+    Title    = "Double Tap",
+    Desc     = "Teleport to Double Tap machine",
+    Icon     = "zap",
+    Callback = function() TeleportTo("Double Tap Root Beer") end,
+})
+
+TeleportTab:Button({
+    Title    = "Quick Revive",
+    Desc     = "Teleport to Quick Revive machine",
+    Icon     = "heart",
+    Callback = function() TeleportTo("Quick Revive") end,
+})
+
+TeleportTab:Button({
+    Title    = "Mule Kick",
+    Desc     = "Teleport to Mule Kick machine",
+    Icon     = "box",
+    Callback = function() TeleportTo("Mule Kick") end,
+})
+
 local VisualTab = Window:Tab({ Title = "Visual", Icon = "eye" })
 
 VisualTab:Toggle({
@@ -191,17 +246,6 @@ MiscTab:Toggle({
     Icon     = "ghost",
     Value    = false,
     Callback = function(state) Flags.Noclip = state end,
-})
-
-MiscTab:Divider()
-
-MiscTab:Button({
-    Title    = "Buy Juggernog (Auto)",
-    Desc     = "Automatically buys Juggernog (needs power & money)",
-    Icon     = "shield",
-    Callback = function()
-        AutoBuyPerk("Juggernog")
-    end,
 })
 
 MiscTab:Divider()
@@ -279,7 +323,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Version",
-    Desc  = "1.6.0",
+    Desc  = "1.8.0",
 })
 
 AboutTab:Paragraph({
@@ -306,7 +350,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Features",
-    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Auto-Buy",
+    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports",
 })
 
 AboutTab:Divider()
@@ -323,4 +367,4 @@ AboutTab:Paragraph({
     Desc  = "Free to use, modify and redistribute. Attribution appreciated but not required.",
 })
 
-print("[Grondex Hub] UI loaded — v1.6.0")
+print("[Grondex Hub] UI loaded — v1.8.0")
