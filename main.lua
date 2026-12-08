@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.9.1 (Smart Lab, English only)
+    Version: 2.0.0 (Hardcoded Lab Teleports)
     ============================================================
 --]]
 
@@ -49,9 +49,10 @@ _G.LazarusFlags = _G.LazarusFlags or {
 local Flags = _G.LazarusFlags
 
 -- ==========================================
--- TELEPORT COORDINATES (SCHOOL ONLY)
+-- TELEPORT COORDINATES (HARDCODED)
 -- ==========================================
 local TeleportCoords = {
+    -- SCHOOL
     School_Power       = Vector3.new(-4.60, 20.20, 89.54), 
     School_PaP         = Vector3.new(-55.10, 3.20, -34.70),
     School_PaPKey      = Vector3.new(-22.67, 20.20, 106.21),
@@ -61,6 +62,15 @@ local TeleportCoords = {
     School_MuleKick    = Vector3.new(-63.18, 20.20, -13.60),
     School_SpeedCola   = Vector3.new(-74.01, 20.20, 65.32),
     School_Cassette    = Vector3.new(0, 0, 0),
+
+    -- LAB
+    Lab_Power          = Vector3.new(-29.79, -10.50, -406.69),
+    Lab_QuickRevive    = Vector3.new(-0.02, 3.50, -0.76),
+    Lab_DoubleTap      = Vector3.new(1.32, 3.50, -140.03),
+    Lab_MuleKick       = Vector3.new(-36.83, 3.75, -164.48),
+    Lab_Juggernog      = Vector3.new(18.30, -10.50, -219.60),
+    Lab_SpeedCola      = Vector3.new(15.61, 3.52, -66.54),
+    Lab_PaP            = Vector3.new(-1.83, -16.50, -100.98),
 }
 
 -- ==========================================
@@ -530,48 +540,6 @@ end)
 -- ==========================================
 -- TELEPORT FUNCTIONS
 -- ==========================================
-
-local function SmartTeleportLab(keywords)
-    local char = player.Character
-    if not char then return end
-    local hrp = char:FindFirstChild("HumanoidRootPart")
-    if not hrp then return end
-
-    local target = nil
-    local teleportersFolder = Workspace:FindFirstChild("Teleporters")
-    
-    if teleportersFolder then
-        for _, v in ipairs(teleportersFolder:GetDescendants()) do
-            if v:IsA("Model") or v:IsA("BasePart") then
-                local nameLower = v.Name:lower()
-                for _, keyword in ipairs(keywords) do
-                    if nameLower:find(keyword:lower()) then 
-                        target = v 
-                        break 
-                    end
-                end
-                if target then break end
-            end
-        end
-    end
-
-    if target then
-        local part = target:FindFirstChildWhichIsA("BasePart") or target
-        hrp.CFrame = CFrame.new(part.Position + Vector3.new(0, 3, 0))
-        print("[Teleport] Lab found:", target.Name)
-    else
-        warn("[Teleport] Object not found in Lab (Teleporters folder missing?)")
-    end
-end
-
-function TPG_Lab_QuickRevive() SmartTeleportLab({"Quick Revive", "QuickRevive"}) end
-function TPG_Lab_Juggernog() SmartTeleportLab({"Juggernog", "Jugg"}) end
-function TPG_Lab_SpeedCola() SmartTeleportLab({"Speed Cola", "SpeedCola"}) end
-function TPG_Lab_DoubleTap() SmartTeleportLab({"Double Tap", "DoubleTap"}) end
-function TPG_Lab_MuleKick() SmartTeleportLab({"Mule Kick", "MuleKick"}) end
-function TPG_Lab_PaP() SmartTeleportLab({"Pack-a-Punch", "PackAPunch", "PaP"}) end
-function TPG_Lab_Power() SmartTeleportLab({"Power", "Switch", "Breaker"}) end
-
 function TeleportToMysteryBox()
     local char = player.Character
     if not char then return end
@@ -580,27 +548,44 @@ function TeleportToMysteryBox()
 
     local targetBox = nil
     for _, v in ipairs(Workspace:GetDescendants()) do
-        if v:IsA("Model") and v.Name:find("MysteryBox") then targetBox = v; break end
+        if v:IsA("Model") and v.Name:find("MysteryBox") then
+            targetBox = v
+            break
+        end
     end
 
     if targetBox then
-        local part = targetBox:FindFirstChildWhichIsA("BasePart")
-        if part then
-            hrp.CFrame = CFrame.new(part.Position + part.CFrame.LookVector * 4 + Vector3.new(0, 3, 0))
+        local boxPart = targetBox:FindFirstChildWhichIsA("BasePart")
+        if boxPart then
+            local forwardOffset = boxPart.CFrame.LookVector * 4
+            local targetPos = boxPart.Position + forwardOffset
+            hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, 3, 0))
             print("[Teleport] Teleported to Mystery Box")
         end
+    else
+        warn("[Teleport] Mystery Box not found in Workspace!")
     end
 end
 
 function TeleportToCoords(coordName)
-    if coordName == "School_MysteryBox" then TeleportToMysteryBox(); return end
+    if coordName == "School_MysteryBox" or coordName == "Lab_MysteryBox" then
+        TeleportToMysteryBox()
+        return
+    end
+    
     local targetPos = TeleportCoords[coordName]
-    if not targetPos then return end
+    if not targetPos then 
+        warn("[Teleport] Coordinates not found for:", coordName)
+        return 
+    end
+
     local char = player.Character
     if not char then return end
     local hrp = char:FindFirstChild("HumanoidRootPart")
     if not hrp then return end
+
     hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, 3, 0))
+    print("[Teleport] Teleported to:", coordName)
 end
 
-print("[Grondex Hub] main loaded — v1.9.1")
+print("[Grondex Hub] main loaded — v2.0.0")
