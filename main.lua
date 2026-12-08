@@ -4,17 +4,11 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.2.0
+    Version: 1.3.0 (Added Visual Perks)
 
     WHAT THIS FILE DOES:
       Reads flags from _G.LazarusFlags (set by ui.lua) and
       enables/disables cheat features accordingly.
-
-    FLAGS READ FROM _G.LazarusFlags:
-      InstantKill, InfAmmo, NoRecoil, FOVEnabled, FOVValue,
-      ZombieESP, BoxESP, PaPESP, Noclip, Speed, RainbowGun
-
-    This file is loaded by loader.lua. Do not run it directly.
     ============================================================
 --]]
 
@@ -35,6 +29,9 @@ local PAP_ESP_COLOR    = Color3.fromRGB(100, 150, 255)
 local ESP_REFRESH  = 1
 local AMMO_REFRESH = 0.2
 
+-- ==========================================
+-- ДОБАВЛЯЕМ ФЛАГИ ДЛЯ ПЕРКОВ
+-- ==========================================
 _G.LazarusFlags = _G.LazarusFlags or {
     InstantKill = false,
     InfAmmo     = false,
@@ -47,10 +44,19 @@ _G.LazarusFlags = _G.LazarusFlags or {
     Noclip      = false,
     Speed       = false,
     RainbowGun  = false,
+    -- Новые флаги для перков
+    QuickRevive = false,
+    DoubleTap   = false,
+    SpeedCola   = false,
+    Juggernog   = false,
+    MuleKick    = false,
 }
 local Flags = _G.LazarusFlags
 
 local hookedAmmo = {}
+
+-- ... [Тут идет твой старый код с hookmetamethod, hookAmmoValue, killReloadVars, scanChar, scanReg, scanWorkspace, FOV, Speed, Noclip, ESP... ] ...
+-- (Я его не менял, он остается как есть)
 
 local mt = getrawmetatable and getrawmetatable(game)
 if mt then
@@ -386,5 +392,125 @@ if hookmetamethod and checkcaller then
         return old(self, key, value)
     end))
 end
+
+-- ==========================================
+-- НОВАЯ СЕКЦИЯ: ВИЗУАЛЬНЫЕ ПЕРКИ
+-- ==========================================
+
+local PerkImages = {
+    ["Quick Revive"] = "rbxassetid://117533067630441",
+    ["Double Tap Root Beer"] = "rbxassetid://135795018733117",
+    ["Juggernog"] = "rbxassetid://131107751718470",
+    ["Speed Cola"] = "rbxassetid://98657567920018",
+    ["Mule Kick"] = "rbxassetid://86676370658126",
+}
+
+local function FixPerkOrder(perksBar)
+    local correctOrder = {
+        ["Quick Revive"] = 1,
+        ["Double Tap Root Beer"] = 2,
+        ["Speed Cola"] = 3,
+        ["Juggernog"] = 4,
+        ["Mule Kick"] = 5
+    }
+
+    for _, child in pairs(perksBar:GetChildren()) do
+        if child:IsA("Frame") and child:FindFirstChild("Icon") then
+            local name = child.Name
+            if correctOrder[name] then
+                child.LayoutOrder = correctOrder[name]
+            else
+                child.LayoutOrder = 10 
+            end
+        end
+    end
+end
+
+local function ToggleFakePerk(perkName, state)
+    local playerGui = player:FindFirstChild("PlayerGui")
+    local backpack = player:FindFirstChild("Backpack")
+    if not playerGui or not backpack then return end
+
+    local HUD = playerGui:FindFirstChild("HUD")
+    if not HUD then return end
+    local perksBar = HUD:FindFirstChild("PerksBar")
+    if not perksBar then return end
+    
+    local backpackPerks = backpack:FindFirstChild("Perks")
+    if not backpackPerks then
+        backpackPerks = Instance.new("Folder")
+        backpackPerks.Name = "Perks"
+        backpackPerks.Parent = backpack
+    end
+
+    if state then
+        if not backpackPerks:FindFirstChild(perkName) then
+            local bool = Instance.new("BoolValue")
+            bool.Name = perkName
+            bool.Value = true
+            bool.Parent = backpackPerks
+        end
+
+        if not perksBar:FindFirstChild(perkName) then
+            local imageId = PerkImages[perkName] or "rbxassetid://0"
+            
+            local template = nil
+            for _, child in pairs(perksBar:GetChildren()) do
+                if child:IsA("Frame") and child:FindFirstChild("Icon") then
+                    template = child
+                    break
+                end
+            end
+
+            local newPerk
+            if template then
+                newPerk = template:Clone()
+                newPerk.Name = perkName
+                newPerk:FindFirstChild("Icon").Image = imageId
+            else
+                newPerk = Instance.new("Frame")
+                newPerk.Name = perkName
+                newPerk.Size = UDim2.new(0, 45, 0, 45) 
+                newPerk.BackgroundTransparency = 1
+                
+                local icon = Instance.new("ImageLabel")
+                icon.Name = "Icon"
+                icon.Size = UDim2.new(1, 0, 1, 0)
+                icon.BackgroundTransparency = 1
+                icon.Image = imageId
+                icon.Parent = newPerk
+            end
+            
+            newPerk.Parent = perksBar
+        end
+    else
+        local bool = backpackPerks:FindFirstChild(perkName)
+        if bool then bool:Destroy() end
+
+        local iconFrame = perksBar:FindFirstChild(perkName)
+        if iconFrame then iconFrame:Destroy() end
+    end
+    
+    task.wait(0.1)
+    FixPerkOrder(perksBar)
+end
+
+-- Цикл, который следит за флагами перков и вызывает функцию
+local PerkFlagsMap = {
+    ["Quick Revive"] = "QuickRevive",
+    ["Double Tap Root Beer"] = "DoubleTap",
+    ["Speed Cola"] = "SpeedCola",
+    ["Juggernog"] = "Juggernog",
+    ["Mule Kick"] = "MuleKick"
+}
+
+task.spawn(function()
+    while task.wait(0.5) do
+        for perkName, flagName in pairs(PerkFlagsMap) do
+            local isEnabled = Flags[flagName]
+            ToggleFakePerk(perkName, isEnabled)
+        end
+    end
+end)
 
 print("[Grondex Hub] main loaded")
