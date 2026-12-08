@@ -4,23 +4,12 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.3.0
+    Version: 1.4.0 (Added Visual Perks Tab)
 
     WHAT THIS FILE DOES:
       Creates the WindUI menu with tabs for every feature.
       Each toggle flips a flag inside _G.LazarusFlags, which
       main.lua reads every frame to decide what to do.
-
-    TABS:
-      Main      — combat features
-      Visual    — FOV, Rainbow Gun
-      ESP       — zombie / box / pack-a-punch outlines
-      Misc      — speed, noclip, unload
-      Credits   — people who helped
-      About     — project info
-
-    USAGE:
-      Loaded automatically by loader.lua.
     ============================================================
 --]]
 
@@ -38,6 +27,12 @@ _G.LazarusFlags = _G.LazarusFlags or {
     Noclip      = false,
     Speed       = false,
     RainbowGun  = false,
+    -- Новые флаги для перков
+    QuickRevive = false,
+    DoubleTap   = false,
+    SpeedCola   = false,
+    Juggernog   = false,
+    MuleKick    = false,
 }
 
 local Flags = _G.LazarusFlags
@@ -81,6 +76,49 @@ MainTab:Toggle({
     Icon     = "crosshair",
     Value    = false,
     Callback = function(state) Flags.NoRecoil = state end,
+})
+
+-- НОВАЯ ВКЛАДКА: PERKS
+local PerksTab = Window:Tab({ Title = "Perks", Icon = "beer" })
+
+PerksTab:Toggle({
+    Title    = "Quick Revive",
+    Desc     = "Visual icon in HUD",
+    Icon     = "heart",
+    Value    = false,
+    Callback = function(state) Flags.QuickRevive = state end,
+})
+
+PerksTab:Toggle({
+    Title    = "Double Tap Root Beer",
+    Desc     = "Visual icon in HUD",
+    Icon     = "zap",
+    Value    = false,
+    Callback = function(state) Flags.DoubleTap = state end,
+})
+
+PerksTab:Toggle({
+    Title    = "Speed Cola",
+    Desc     = "Visual icon in HUD",
+    Icon     = "wind",
+    Value    = false,
+    Callback = function(state) Flags.SpeedCola = state end,
+})
+
+PerksTab:Toggle({
+    Title    = "Juggernog",
+    Desc     = "Visual icon in HUD",
+    Icon     = "shield",
+    Value    = false,
+    Callback = function(state) Flags.Juggernog = state end,
+})
+
+PerksTab:Toggle({
+    Title    = "Mule Kick",
+    Desc     = "Visual icon in HUD",
+    Icon     = "box",
+    Value    = false,
+    Callback = function(state) Flags.MuleKick = state end,
 })
 
 local VisualTab = Window:Tab({ Title = "Visual", Icon = "eye" })
@@ -172,6 +210,12 @@ MiscTab:Button({
         Flags.Noclip      = false
         Flags.Speed       = false
         Flags.RainbowGun  = false
+        -- Выключаем и перки
+        Flags.QuickRevive = false
+        Flags.DoubleTap   = false
+        Flags.SpeedCola   = false
+        Flags.Juggernog   = false
+        Flags.MuleKick    = false
         pcall(function() Window:Destroy() end)
     end,
 })
@@ -225,7 +269,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Version",
-    Desc  = "1.3.0",
+    Desc  = "1.4.0",
 })
 
 AboutTab:Paragraph({
@@ -252,7 +296,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Features",
-    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip",
+    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks",
 })
 
 AboutTab:Divider()
@@ -269,4 +313,4 @@ AboutTab:Paragraph({
     Desc  = "Free to use, modify and redistribute. Attribution appreciated but not required.",
 })
 
-print("[Grondex Hub] UI loaded — v1.3.0")
+print("[Grondex Hub] UI loaded — v1.4.0")
