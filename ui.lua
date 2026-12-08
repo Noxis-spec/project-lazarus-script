@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.2.0
+    Version: 2.3.1 (Moved Fake Double Points to Main)
     ============================================================
 --]]
 
@@ -28,7 +28,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
     Juggernog   = false,
     MuleKick    = false,
     FakeDoublePoints = false,
-    FakeNuke = false,
+    KillAura    = false,
 }
 
 local Flags = _G.LazarusFlags
@@ -56,6 +56,15 @@ MainTab:Toggle({
     Icon     = "sword",
     Value    = false,
     Callback = function(state) Flags.InstantKill = state end,
+})
+
+-- ПЕРЕМЕСТИЛИ СЮДА
+MainTab:Toggle({
+    Title    = "Fake Double Points",
+    Desc     = "Tries to multiply points",
+    Icon     = "star",
+    Value    = false,
+    Callback = function(state) Flags.FakeDoublePoints = state end,
 })
 
 MainTab:Toggle({
@@ -265,22 +274,6 @@ MiscTab:Toggle({
     Callback = function(state) Flags.Noclip = state end,
 })
 
-MiscTab:Toggle({
-    Title    = "Fake Double Points",
-    Desc     = "Tries to multiply points",
-    Icon     = "star",
-    Value    = false,
-    Callback = function(state) Flags.FakeDoublePoints = state end,
-})
-
-MiscTab:Toggle({
-    Title    = "Fake Nuclear Bomb",
-    Desc     = "Tries to kill all zombies",
-    Icon     = "bomb",
-    Value    = false,
-    Callback = function(state) Flags.FakeNuke = state end,
-})
-
 MiscTab:Divider()
 
 MiscTab:Button({
@@ -304,7 +297,6 @@ MiscTab:Button({
         Flags.Juggernog   = false
         Flags.MuleKick    = false
         Flags.FakeDoublePoints = false
-        Flags.FakeNuke = false
         pcall(function() Window:Destroy() end)
     end,
 })
@@ -358,7 +350,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Version",
-    Desc  = "2.2.0",
+    Desc  = "2.3.1",
 })
 
 AboutTab:Paragraph({
@@ -385,7 +377,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Features",
-    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports, Fake Double Points, Fake Nuke",
+    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports, Fake Double Points",
 })
 
 AboutTab:Divider()
@@ -402,4 +394,4 @@ AboutTab:Paragraph({
     Desc  = "Free to use, modify and redistribute. Attribution appreciated but not required.",
 })
 
-print("[Grondex Hub] UI loaded — v2.2.0")
+print("[Grondex Hub] UI loaded — v2.3.1")
