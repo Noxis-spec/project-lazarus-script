@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.8.4 (Stable School Release)
+    Version: 1.9.0 (Smart Lab Teleports)
     ============================================================
 --]]
 
@@ -49,7 +49,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
 local Flags = _G.LazarusFlags
 
 -- ==========================================
--- TELEPORT COORDINATES (SCHOOL ONLY)
+-- TELEPORT COORDINATES (SCHOOL FALLBACKS)
 -- ==========================================
 local TeleportCoords = {
     School_Power       = Vector3.new(-4.60, 20.20, 89.54), 
@@ -530,6 +530,48 @@ end)
 -- ==========================================
 -- TELEPORT FUNCTIONS
 -- ==========================================
+
+-- Умный телепорт для Лабы
+local function SmartTeleport(keywords, fallbackCoords)
+    local char = player.Character
+    if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+
+    local target = nil
+    for _, v in ipairs(Workspace:GetDescendants()) do
+        if v:IsA("Model") or v:IsA("BasePart") then
+            local nameLower = v.Name:lower()
+            for _, keyword in ipairs(keywords) do
+                if nameLower:find(keyword:lower()) then target = v; break end
+            end
+            if target then break end
+        end
+    end
+
+    if target then
+        local part = target:FindFirstChildWhichIsA("BasePart") or target
+        hrp.CFrame = CFrame.new(part.Position + Vector3.new(0, 3, 0))
+        print("[Teleport] Smart found:", target.Name)
+        return
+    end
+
+    if fallbackCoords then
+        hrp.CFrame = CFrame.new(fallbackCoords + Vector3.new(0, 3, 0))
+        print("[Teleport] Fallback used for:", keywords[1])
+    end
+end
+
+-- Функции для Лабы (их вызывает ui.lua)
+function TPG_Lab_QuickRevive() SmartTeleport({"Quick Revive", "QuickRevive"}, nil) end
+function TPG_Lab_Juggernog() SmartTeleport({"Juggernog", "Jugg"}, nil) end
+function TPG_Lab_SpeedCola() SmartTeleport({"Speed Cola", "SpeedCola"}, nil) end
+function TPG_Lab_DoubleTap() SmartTeleport({"Double Tap", "DoubleTap"}, nil) end
+function TPG_Lab_MuleKick() SmartTeleport({"Mule Kick", "MuleKick"}, nil) end
+function TPG_Lab_PaP() SmartTeleport({"Pack-a-Punch", "PackAPunch", "PaP"}, nil) end
+function TPG_Lab_Power() SmartTeleport({"Power", "Switch", "Breaker"}, nil) end
+
+-- Умный телепорт для ящика
 function TeleportToMysteryBox()
     local char = player.Character
     if not char then return end
@@ -538,44 +580,28 @@ function TeleportToMysteryBox()
 
     local targetBox = nil
     for _, v in ipairs(Workspace:GetDescendants()) do
-        if v:IsA("Model") and v.Name:find("MysteryBox") then
-            targetBox = v
-            break
-        end
+        if v:IsA("Model") and v.Name:find("MysteryBox") then targetBox = v; break end
     end
 
     if targetBox then
-        local boxPart = targetBox:FindFirstChildWhichIsA("BasePart")
-        if boxPart then
-            local forwardOffset = boxPart.CFrame.LookVector * 4
-            local targetPos = boxPart.Position + forwardOffset
-            hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, 3, 0))
-            print("[Teleport] Teleported to Mystery Box (Smart)")
+        local part = targetBox:FindFirstChildWhichIsA("BasePart")
+        if part then
+            hrp.CFrame = CFrame.new(part.Position + part.CFrame.LookVector * 4 + Vector3.new(0, 3, 0))
+            print("[Teleport] Teleported to Mystery Box")
         end
-    else
-        warn("[Teleport] Mystery Box not found in Workspace!")
     end
 end
 
+-- Жесткие телепорты для Школы
 function TeleportToCoords(coordName)
-    if coordName == "School_MysteryBox" then
-        TeleportToMysteryBox()
-        return
-    end
-    
+    if coordName == "School_MysteryBox" then TeleportToMysteryBox(); return end
     local targetPos = TeleportCoords[coordName]
-    if not targetPos then 
-        warn("[Teleport] Coordinates not found for:", coordName)
-        return 
-    end
-
+    if not targetPos then return end
     local char = player.Character
     if not char then return end
     local hrp = char:FindFirstChild("HumanoidRootPart")
     if not hrp then return end
-
     hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, 3, 0))
-    print("[Teleport] Teleported to:", coordName)
 end
 
-print("[Grondex Hub] main loaded — v1.8.4")
+print("[Grondex Hub] main loaded — v1.9.0")
