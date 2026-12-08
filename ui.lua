@@ -4,25 +4,16 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 3.1.0 (Full Stable UI)
+    Version: 3.1.1 (Stable)
     ============================================================
 --]]
 
 if not game:IsLoaded() then game.Loaded:Wait() end
 
-_G.LazarusFlags = _G.LazarusFlags or {
-    InstantKill = false, InfAmmo = false, NoRecoil = false,
-    FOVEnabled = false, FOVValue = 70, ZombieESP = false, BoxESP = false,
-    PaPESP = false, PerkESP = false, Noclip = false, Speed = false,
-    RainbowGun = false, QuickRevive = false, DoubleTap = false,
-    SpeedCola = false, Juggernog = false, MuleKick = false,
-    DoublePoints = false, Triggerbot = false,
-    RapidFire   = false,
-}
-local Flags = _G.LazarusFlags
-
+-- 1. ЗАГРУЖАЕМ БИБЛИОТЕКУ
 local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
 
+-- 2. СОЗДАЕМ ОКНО (ОБЯЗАТЕЛЬНО ДО ВКЛАДОК)
 local Window = WindUI:CreateWindow({
     Title       = "Grondex Hub",
     Icon        = "skull",
@@ -34,8 +25,20 @@ local Window = WindUI:CreateWindow({
     Resizable   = true,
 })
 
+-- 3. СОЗДАЕМ ФЛАГИ (если их нет, они создадутся)
+_G.LazarusFlags = _G.LazarusFlags or {
+    InstantKill = false, InfAmmo = false, NoRecoil = false,
+    FOVEnabled = false, FOVValue = 70, ZombieESP = false, BoxESP = false,
+    PaPESP = false, PerkESP = false, Noclip = false, Speed = false,
+    RainbowGun = false, QuickRevive = false, DoubleTap = false,
+    SpeedCola = false, Juggernog = false, MuleKick = false,
+    DoublePoints = false, Triggerbot = false,
+    RapidFire = false,
+}
+local Flags = _G.LazarusFlags
+
 -- ==========================================
--- MAIN TAB
+-- ВКЛАДКА MAIN
 -- ==========================================
 local MainTab = Window:Tab({ Title = "Main", Icon = "home" })
 
@@ -80,20 +83,20 @@ MainTab:Toggle({
 })
 
 -- ==========================================
--- WEAPONS TAB
+-- ВКЛАДКА WEAPONS (Пока только Rapid Fire)
 -- ==========================================
 local WeaponTab = Window:Tab({ Title = "Weapons", Icon = "crosshair" })
 
 WeaponTab:Toggle({
-    Title    = "Rapid Fire",
-    Desc     = "Shoot very fast (Test)",
+    Title    = "Rapid Fire (Test)",
+    Desc     = "Shoot very fast",
     Icon     = "zap",
     Value    = false,
     Callback = function(state) Flags.RapidFire = state end,
 })
 
 -- ==========================================
--- PERKS TAB
+-- ВКЛАДКА PERKS
 -- ==========================================
 local PerksTab = Window:Tab({ Title = "Perks", Icon = "beer" })
 
@@ -138,7 +141,7 @@ PerksTab:Toggle({
 })
 
 -- ==========================================
--- TELEPORTS TAB
+-- ВКЛАДКА TELEPORTS
 -- ==========================================
 local TeleportTab = Window:Tab({ Title = "Teleports", Icon = "map-pin" })
 
@@ -202,7 +205,7 @@ TeleportTab:Button({
 })
 
 -- ==========================================
--- VISUAL TAB
+-- ВКЛАДКА VISUAL
 -- ==========================================
 local VisualTab = Window:Tab({ Title = "Visual", Icon = "eye" })
 
@@ -230,7 +233,7 @@ VisualTab:Toggle({
 })
 
 -- ==========================================
--- ESP TAB
+-- ВКЛАДКА ESP
 -- ==========================================
 local EspTab = Window:Tab({ Title = "ESP", Icon = "scan" })
 
@@ -263,7 +266,7 @@ EspTab:Toggle({
 })
 
 -- ==========================================
--- MISC TAB
+-- ВКЛАДКА MISC
 -- ==========================================
 local MiscTab = Window:Tab({ Title = "Misc", Icon = "settings-2" })
 
@@ -295,7 +298,7 @@ MiscTab:Button({
 })
 
 -- ==========================================
--- CREDITS TAB
+-- ВКЛАДКА CREDITS
 -- ==========================================
 local CreditsTab = Window:Tab({ Title = "Credits", Icon = "users" })
 
@@ -317,13 +320,13 @@ CreditsTab:Paragraph({
 })
 
 -- ==========================================
--- ABOUT TAB
+-- ВКЛАДКА ABOUT
 -- ==========================================
 local AboutTab = Window:Tab({ Title = "About", Icon = "info" })
 
 AboutTab:Paragraph({
     Title = "Version",
-    Desc  = "3.1.0",
+    Desc  = "3.1.1",
 })
 
 AboutTab:Paragraph({
@@ -331,4 +334,4 @@ AboutTab:Paragraph({
     Desc  = "Instant Kill, Triggerbot, Double Points, Inf Ammo, No Recoil, Rapid Fire, ESP, Teleports, Keybinds",
 })
 
-print("[Grondex Hub] UI loaded — v3.1.0")
+print("[Grondex Hub] UI loaded — v3.1.1")
