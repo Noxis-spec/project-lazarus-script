@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.8.4 (Stable School Release)
+    Version: 2.1.0 (Added Fake Double Points)
     ============================================================
 --]]
 
@@ -27,6 +27,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
     SpeedCola   = false,
     Juggernog   = false,
     MuleKick    = false,
+    FakeDoublePoints = false,
 }
 
 local Flags = _G.LazarusFlags
@@ -116,7 +117,6 @@ PerksTab:Toggle({
 
 local TeleportTab = Window:Tab({ Title = "Teleports", Icon = "map-pin" })
 
--- ========== СЕКЦИЯ 1: ШКОЛА (GRADUATION) ==========
 TeleportTab:Paragraph({
     Title = "Graduation (School)",
     Desc  = "Teleports for the School map"
@@ -264,6 +264,14 @@ MiscTab:Toggle({
     Callback = function(state) Flags.Noclip = state end,
 })
 
+MiscTab:Toggle({
+    Title    = "Fake Double Points",
+    Desc     = "Tries to multiply points",
+    Icon     = "star",
+    Value    = false,
+    Callback = function(state) Flags.FakeDoublePoints = state end,
+})
+
 MiscTab:Divider()
 
 MiscTab:Button({
@@ -286,6 +294,7 @@ MiscTab:Button({
         Flags.SpeedCola   = false
         Flags.Juggernog   = false
         Flags.MuleKick    = false
+        Flags.FakeDoublePoints = false
         pcall(function() Window:Destroy() end)
     end,
 })
@@ -339,7 +348,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Version",
-    Desc  = "1.8.4",
+    Desc  = "2.1.0",
 })
 
 AboutTab:Paragraph({
@@ -366,7 +375,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Features",
-    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports (School)",
+    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports, Fake Double Points",
 })
 
 AboutTab:Divider()
@@ -383,4 +392,4 @@ AboutTab:Paragraph({
     Desc  = "Free to use, modify and redistribute. Attribution appreciated but not required.",
 })
 
-print("[Grondex Hub] UI loaded — v1.8.4")
+print("[Grondex Hub] UI loaded — v2.1.0")
