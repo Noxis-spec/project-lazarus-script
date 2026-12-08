@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.4.0
+    Version: 2.4.1 (Added Keybinds for PC)
     ============================================================
 --]]
 
@@ -283,6 +283,38 @@ MiscTab:Toggle({
 
 MiscTab:Divider()
 
+-- НОВАЯ СЕКЦИЯ: БИНДЫ (KEYBINDS)
+MiscTab:Paragraph({
+    Title = "Keybinds (PC Only)",
+    Desc  = "Press the assigned key to toggle features"
+})
+
+MiscTab:Keybind({
+    Title    = "Toggle Noclip",
+    Desc     = "Press to walk through walls",
+    Icon     = "ghost",
+    Value    = "N", -- Клавиша по умолчанию
+    Callback = function(state) Flags.Noclip = state end,
+})
+
+MiscTab:Keybind({
+    Title    = "Toggle Speed",
+    Desc     = "Press to move fast",
+    Icon     = "wind",
+    Value    = "X",
+    Callback = function(state) Flags.Speed = state end,
+})
+
+MiscTab:Keybind({
+    Title    = "Toggle Triggerbot",
+    Desc     = "Press to enable auto-shoot",
+    Icon     = "target",
+    Value    = "G",
+    Callback = function(state) Flags.Triggerbot = state end,
+})
+
+MiscTab:Divider()
+
 MiscTab:Button({
     Title    = "Unload Script",
     Desc     = "Turns off everything and closes the menu",
@@ -358,7 +390,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Version",
-    Desc  = "2.4.0",
+    Desc  = "2.4.1",
 })
 
 AboutTab:Paragraph({
@@ -385,7 +417,7 @@ AboutTab:Divider()
 
 AboutTab:Paragraph({
     Title = "Features",
-    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports, Double Points, Triggerbot",
+    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports, Double Points, Triggerbot, PC Keybinds",
 })
 
 AboutTab:Divider()
@@ -402,4 +434,4 @@ AboutTab:Paragraph({
     Desc  = "Free to use, modify and redistribute. Attribution appreciated but not required.",
 })
 
-print("[Grondex Hub] UI loaded — v2.4.0")
+print("[Grondex Hub] UI loaded — v2.4.1")
