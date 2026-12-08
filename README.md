@@ -1,6 +1,10 @@
-# Grondex Hub v3.0.0
+# Grondex Hub
 
 [![Reviewed on ScriptBlox](https://scriptblox.com/badge/Project-Lazarus-ZOMBIES-Grondex-Hub-237466)](https://scriptblox.com/script/Project-Lazarus-ZOMBIES-Grondex-Hub-237466)
+[![Version](https://img.shields.io/badge/Version-3.0.0-blue?style=flat-square)](https://github.com/Noxis-spec/project-lazarus-script)
+[![Platform](https://img.shields.io/badge/Platform-Arceus%20X%20%7C%20Delta%20%7C%20Xeno-purple?style=flat-square)](https://github.com/Noxis-spec/project-lazarus-script)
+[![Status](https://img.shields.io/badge/Status-Stable-green?style=flat-square)](https://github.com/Noxis-spec/project-lazarus-script)
+[![License](https://img.shields.io/badge/License-Custom-lightgrey?style=flat-square)](https://github.com/Noxis-spec/project-lazarus-script/blob/main/License)
 
 All-in-one script for Project Lazarus: ZOMBIES.
 
