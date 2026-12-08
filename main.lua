@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.5.0 (Aggressive Juggernog Test)
+    Version: 1.6.0 (Added Auto-Buy Perk)
 
     WHAT THIS FILE DOES:
       Reads flags from _G.LazarusFlags (set by ui.lua) and
@@ -546,4 +546,32 @@ task.spawn(function()
     end
 end)
 
-print("[Grondex Hub] main loaded — v1.5.0")
+-- ==========================================
+-- AUTO BUY PERK
+-- ==========================================
+function AutoBuyPerk(perkName)
+    local interactFolder = game.Workspace:FindFirstChild("Interact")
+    if not interactFolder then 
+        warn("[AutoBuy] Interact folder not found.")
+        return 
+    end
+    
+    local perkModel = interactFolder:FindFirstChild(perkName)
+    if not perkModel then 
+        warn("[AutoBuy] Perk model not found: " .. perkName)
+        return 
+    end
+
+    local prompt = perkModel:FindFirstChild("Activate")
+    
+    if prompt and prompt:IsA("ProximityPrompt") then
+        prompt:InputHoldBegin()
+        task.wait(prompt.HoldDuration or 0.1)
+        prompt:InputHoldEnd()
+        print("[AutoBuy] Attempted to buy:", perkName)
+    else
+        warn("[AutoBuy] Activate prompt not found. Is power on?")
+    end
+end
+
+print("[Grondex Hub] main loaded — v1.6.0")
