@@ -1,75 +1,75 @@
-Grondex Hub v3.0.0
+# Grondex Hub v3.0.0
 
 All-in-one script for Project Lazarus: ZOMBIES.
 
-Features
+## Features
 
-Combat
+### Combat
+- Instant Kill
+- Triggerbot (with Wall Check)
+- Infinite Ammo
+- No Recoil
+- Rainbow Gun
 
-· Instant Kill
-· Triggerbot (with Wall Check)
-· Infinite Ammo
-· No Recoil
-· Rainbow Gun
+### Visuals
+- Zombie ESP
+- Perk Machines ESP
+- Mystery Box ESP
+- Pack-a-Punch ESP
+- Visual Perks
+- FOV Changer
 
-Visuals
+### Movement
+- Speed
+- Noclip
+- Teleports (School map)
 
-· Zombie ESP
-· Perk Machines ESP
-· Mystery Box ESP
-· Pack-a-Punch ESP
-· Visual Perks
-· FOV Changer
+### Misc
+- Double Points
+- Anti-Cheat Bypass
+- Keybinds (PC)
 
-Movement
-
-· Speed
-· Noclip
-· Teleports (School map)
-
-Misc
-
-· Double Points
-· Anti-Cheat Bypass
-· Keybinds (PC)
-
-How to use
+## How to use
 
 Copy the code below and paste it into your executor:
 
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/Noxis-spec/project-lazarus-script/main/loader.lua"))()
-```
+
+```markdown
 
 The loader will show a loading screen, then open the menu.
 
-Weapon Mods (Coming Later)
+## Weapon Mods (Coming Later)
 
 Internal weapon modifications (Rapid Fire, No Spread, Instant Reload) are currently disabled due to compatibility issues with the anti-cheat.
-Use the Open Source Weapon Mod Hub if you need them right now.
 
-Compatibility
+Use the [Open Source Weapon Mod Hub](https://scriptblox.com/script/Project-Lazarus:-ZOMBIES-Project-lazarus-gun-mod-Opensource-240357) if you need them right now.
+
+## Compatibility
 
 Tested on: Arceus X Neo, Delta, Xeno.
+
 Requires an executor with the following function support:
+- `hookmetamethod`
+- `getrawmetatable`
+- `getreg`
 
-· hookmetamethod
-· getrawmetatable
-· getreg
+## Credits
 
-Credits
+- Creator: Noxis-spec
+- Script Logic: Noxis-spec
+- UI Design: Noxis-spec + WindUI by Footagesus
+- Testing: Noxis-spec
 
-· Creator: Noxis-spec
-· Script Logic: Noxis-spec
-· UI Design: Noxis-spec + WindUI by Footagesus
-· Testing: Noxis-spec
-
-Warning
+## Warning
 
 Using this script violates Roblox Terms of Service and may result in a permanent ban.
+
 Use only on alternate accounts. The author is not responsible for any consequences resulting from the use of this script.
 
-License
+## License
 
 Free to use, modify, and redistribute.
+
 Attribution is appreciated but not required.
