@@ -4,20 +4,13 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.2.0
+    Version: 1.2.1 (Removed spinning animation)
 
     WHAT THIS FILE DOES:
       1. Shows an animated loading screen
       2. Fetches main.lua (cheat logic)
       3. Fetches ui.lua (WindUI menu)
       4. Runs both files in order
-
-    USAGE:
-      loadstring(game:HttpGet("https://raw.githubusercontent.com/Noxis-spec/project-lazarus-script/main/loader.lua"))()
-
-    WARNING:
-      Using this script violates Roblox Terms of Service.
-      Use on alternate accounts only.
     ============================================================
 --]]
 
@@ -27,7 +20,7 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local player  = Players.LocalPlayer
 
-local VERSION = "1.2.0"
+local VERSION = "1.2.1"
 local BASE = "https://raw.githubusercontent.com/Noxis-spec/project-lazarus-script/main/"
 
 -- ============================================================
@@ -177,7 +170,7 @@ TweenService:Create(bg, TweenInfo.new(0.4), {
     BackgroundTransparency = 0
 }):Play()
 
--- Pulse logo
+-- Pulse logo (оставил, выглядит красиво)
 task.spawn(function()
     while gui.Parent do
         local t1 = TweenService:Create(logoBg, TweenInfo.new(0.9, Enum.EasingStyle.Sine), {
@@ -195,22 +188,12 @@ task.spawn(function()
     end
 end)
 
--- Rotate ring slightly for a subtle effect
-task.spawn(function()
-    while gui.Parent do
-        for i = 0, 360, 2 do
-            if not gui.Parent then return end
-            ringContainer.Rotation = i
-            task.wait(0.02)
-        end
-    end
-end)
+-- ВРАЩЕНИЕ КОЛЬЦА УДАЛЕНО
 
 -- Circular progress helper
 -- t = 0..1
 local function setProgress(t)
-    local angle = t * 360
-    ringFill.ImageRectSize = Vector2.new(math.floor(100 * t), 100)
+    -- Убрали обрезку картинки, просто меняем текст
     percentText.Text = math.floor(t * 100) .. "%"
 end
 
