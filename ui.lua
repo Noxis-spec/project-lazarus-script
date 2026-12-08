@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.5.3 (Weapons Placeholder)
+    Version: 3.0.0 (Weapons Tab)
     ============================================================
 --]]
 
@@ -45,13 +45,13 @@ MainTab:Toggle({ Title = "Infinite Ammo", Desc = "Magazine always full", Icon = 
 MainTab:Toggle({ Title = "No Recoil", Desc = "Camera stays stable", Icon = "crosshair", Value = false, Callback = function(s) Flags.NoRecoil = s end })
 
 -- ==========================================
--- WEAPONS TAB (Заглушка)
+-- WEAPONS TAB (English Placeholder)
 -- ==========================================
 local WeaponTab = Window:Tab({ Title = "Weapons", Icon = "crosshair" })
 
 WeaponTab:Paragraph({
     Title = "Weapon Mods (Coming Soon)",
-    Desc  = "Функции модификации оружия (Rapid Fire, No Spread, Instant Reload и т.д.) временно недоступны. Мы работаем над их стабильной интеграцией.\n\nА пока вы можете использовать проверенный опенсорс-хаб для модов оружия."
+    Desc  = "Weapon modification features (Rapid Fire, No Spread, Instant Reload) are temporarily disabled. We are working on their stable integration.\n\nFor now, you can use the verified open-source hub for weapon mods."
 })
 
 WeaponTab:Button({
@@ -59,7 +59,6 @@ WeaponTab:Button({
     Desc  = "Copy this link and paste it into your executor",
     Icon = "link",
     Callback = function()
-        -- Просто копируем лоадер в буфер обмена (если экзекьютор поддерживает)
         local link = 'loadstring(game:HttpGet("https://scriptblox.com/raw/Project-Lazarus:-ZOMBIES-Project-lazarus-gun-mod-Opensource-240357"))()'
         if setclipboard then
             setclipboard(link)
@@ -157,7 +156,7 @@ local AboutTab = Window:Tab({ Title = "About", Icon = "info" })
 
 AboutTab:Paragraph({ Title = "About Grondex Hub", Desc = "All-in-one script for Project Lazarus: ZOMBIES. Built to make the game more fun and less grindy. Works on mobile and PC." })
 AboutTab:Divider()
-AboutTab:Paragraph({ Title = "Version", Desc = "2.5.3" })
+AboutTab:Paragraph({ Title = "Version", Desc = "3.0.1" })
 AboutTab:Paragraph({ Title = "Author", Desc = "Noxis-spec" })
 AboutTab:Paragraph({ Title = "Repository", Desc = "github.com/Noxis-spec/project-lazarus-script" })
 AboutTab:Paragraph({ Title = "Tested On", Desc = "Arceus X Neo, Delta, Xeno" })
@@ -169,4 +168,4 @@ AboutTab:Paragraph({ Title = "Warning", Desc = "Using this script violates Roblo
 AboutTab:Divider()
 AboutTab:Paragraph({ Title = "License", Desc = "Free to use, modify and redistribute. Attribution appreciated but not required." })
 
-print("[Grondex Hub] UI loaded — v2.5.3")
+print("[Grondex Hub] UI loaded — v3.0.1")
