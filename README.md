@@ -33,8 +33,12 @@ All-in-one script for Project Lazarus: ZOMBIES.
 
 Copy the code below and paste it into your executor:
 
+```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/Noxis-spec/project-lazarus-script/main/loader.lua"))()
 
+**Второй кусок:**
+
+```markdown
 The loader will show a loading screen, then open the menu.
 
 ## Weapon Mods (Coming Later)
@@ -48,9 +52,9 @@ Use the [Open Source Weapon Mod Hub](https://scriptblox.com/script/Project-Lazar
 Tested on: Arceus X Neo, Delta, Xeno.
 
 Requires an executor with the following function support:
-- hookmetamethod
-- getrawmetatable
-- getreg
+- `hookmetamethod`
+- `getrawmetatable`
+- `getreg`
 
 ## Credits
 
