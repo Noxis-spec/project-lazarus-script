@@ -4,11 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.8.0 (Added Teleports)
-
-    WHAT THIS FILE DOES:
-      Reads flags from _G.LazarusFlags (set by ui.lua) and
-      enables/disables cheat features accordingly.
+    Version: 1.8.3 (Smart Mystery Box & Teleports)
     ============================================================
 --]]
 
@@ -44,7 +40,6 @@ _G.LazarusFlags = _G.LazarusFlags or {
     Noclip      = false,
     Speed       = false,
     RainbowGun  = false,
-    -- Perk Flags
     QuickRevive = false,
     DoubleTap   = false,
     SpeedCola   = false,
@@ -53,6 +48,23 @@ _G.LazarusFlags = _G.LazarusFlags or {
 }
 local Flags = _G.LazarusFlags
 
+-- ==========================================
+-- TELEPORT COORDINATES (SCHOOL MAP)
+-- ==========================================
+local TeleportCoords = {
+    School_PaP         = Vector3.new(-55.10, 3.20, -34.70),
+    School_PaPKey      = Vector3.new(-22.67, 20.20, 106.21),
+    School_QuickRevive = Vector3.new(-29.51, 3.20, -16.75),
+    School_Juggernog   = Vector3.new(37.06, 3.20, -45.75),
+    School_DoubleTap   = Vector3.new(36.04, 20.20, 39.62),
+    School_MuleKick    = Vector3.new(-63.18, 20.20, -13.60),
+    School_SpeedCola   = Vector3.new(-74.01, 20.20, 65.32),
+    School_Cassette    = Vector3.new(0, 0, 0), -- Сюда потом вставишь координаты
+}
+
+-- ==========================================
+-- CORE LOGIC (Hooks, Ammo, FOV, Speed, Noclip)
+-- ==========================================
 local hookedAmmo = {}
 
 local mt = getrawmetatable and getrawmetatable(game)
@@ -233,6 +245,9 @@ RunService.RenderStepped:Connect(function()
     end
 end)
 
+-- ==========================================
+-- ESP LOGIC
+-- ==========================================
 local zombieCache = {}
 
 local function applyZombieESP(model)
@@ -354,6 +369,9 @@ task.spawn(function()
     end
 end)
 
+-- ==========================================
+-- RAINBOW GUN
+-- ==========================================
 task.spawn(function()
     while task.wait(0.1) do
         if Flags.RainbowGun then
@@ -376,6 +394,9 @@ task.spawn(function()
     end
 end)
 
+-- ==========================================
+-- NO RECOIL HOOK
+-- ==========================================
 if hookmetamethod and checkcaller then
     local old
     old = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
@@ -393,7 +414,6 @@ end
 -- ==========================================
 -- VISUAL PERKS
 -- ==========================================
-
 local PerkImages = {
     ["Quick Revive"] = "rbxassetid://117533067630441",
     ["Double Tap Root Beer"] = "rbxassetid://135795018733117",
@@ -510,99 +530,57 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- AGGRESSIVE JUGGERNOG (GOD MODE TEST)
+-- TELEPORT FUNCTIONS
 -- ==========================================
-if hookmetamethod and checkcaller then
-    local old
-    old = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
-        if not checkcaller() and self:IsA("Humanoid") and Flags.Juggernog then
-            if self.Parent == player.Character then
-                if key == "MaxHealth" and value < 200 then
-                    return
-                end
-                if key == "Health" and value <= 0 then
-                    return
-                end
-            end
-        end
-        return old(self, key, value)
-    end))
-end
 
-task.spawn(function()
-    while task.wait(0.1) do
-        local char = player.Character
-        if char then
-            local hum = char:FindFirstChildOfClass("Humanoid")
-            if hum and Flags.Juggernog then
-                if hum.MaxHealth ~= 200 then
-                    hum.MaxHealth = 200
-                end
-                if hum.Health < 200 then
-                    hum.Health = 200
-                end
-            end
-        end
-    end
-end)
-
--- ==========================================
--- TELEPORT SYSTEM
--- ==========================================
-function TeleportTo(objectName)
+-- Умный телепорт к ящику (ищет его сам и встает на 4 стада впереди)
+function TeleportToMysteryBox()
     local char = player.Character
     if not char then return end
     local hrp = char:FindFirstChild("HumanoidRootPart")
     if not hrp then return end
 
-    local target = nil
-    -- Ищем объект по всему Workspace
+    local targetBox = nil
     for _, v in ipairs(Workspace:GetDescendants()) do
-        if v:IsA("Model") and v.Name == objectName then
-            target = v
+        if v:IsA("Model") and v.Name:find("MysteryBox") then
+            targetBox = v
             break
         end
     end
 
-    if target then
-        local targetPart = target:FindFirstChildWhichIsA("BasePart")
-        if targetPart then
-            hrp.CFrame = targetPart.CFrame * CFrame.new(0, 3, 0) -- Телепорт чуть выше объекта
-            print("[Teleport] Teleported to:", objectName)
+    if targetBox then
+        local boxPart = targetBox:FindFirstChildWhichIsA("BasePart")
+        if boxPart then
+            local forwardOffset = boxPart.CFrame.LookVector * 4
+            local targetPos = boxPart.Position + forwardOffset
+            hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, 3, 0))
+            print("[Teleport] Teleported to Mystery Box (Smart)")
         end
     else
-        warn("[Teleport] Object not found:", objectName)
+        warn("[Teleport] Mystery Box not found in Workspace!")
     end
 end
 
--- Специальная функция для Рубильника (Power Switch)
-function TeleportToPower()
+-- Статичные телепорты по координатам
+function TeleportToCoords(coordName)
+    if coordName == "School_MysteryBox" then
+        TeleportToMysteryBox()
+        return
+    end
+    
+    local targetPos = TeleportCoords[coordName]
+    if not targetPos then 
+        warn("[Teleport] Coordinates not found for:", coordName)
+        return 
+    end
+
     local char = player.Character
     if not char then return end
     local hrp = char:FindFirstChild("HumanoidRootPart")
     if not hrp then return end
 
-    local powerSwitch = nil
-    -- Ищем рубильник по разным названиям
-    for _, v in ipairs(Workspace:GetDescendants()) do
-        local n = v.Name:lower()
-        if n:find("power") or n:find("switch") or n:find("breaker") then
-            if v:IsA("Model") or v:IsA("BasePart") then
-                powerSwitch = v
-                break
-            end
-        end
-    end
-
-    if powerSwitch then
-        local targetPart = powerSwitch:FindFirstChildWhichIsA("BasePart") or powerSwitch
-        if targetPart then
-            hrp.CFrame = targetPart.CFrame * CFrame.new(0, 3, 0)
-            print("[Teleport] Teleported to Power Switch")
-        end
-    else
-        warn("[Teleport] Power switch not found")
-    end
+    hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, 3, 0))
+    print("[Teleport] Teleported to:", coordName)
 end
 
-print("[Grondex Hub] main loaded — v1.8.0")
+print("[Grondex Hub] main loaded — v1.8.3")
