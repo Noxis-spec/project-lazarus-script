@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.8.1 (Stable Ammo & Bypass)
+    Version: 3.1.0 (Weapon Mods)
     ============================================================
 --]]
 
@@ -19,6 +19,7 @@ local player     = Players.LocalPlayer
 local ONE_SHOT_DMG = 999999
 local MAX_AMMO     = 999
 
+-- Цвета для ESP
 local ZOMBIE_ESP_COLOR = Color3.fromRGB(255, 0, 0)
 local BOX_ESP_COLOR    = Color3.fromRGB(255, 255, 255)
 local PAP_ESP_COLOR    = Color3.fromRGB(100, 150, 255)
@@ -27,25 +28,39 @@ local PAP_ESP_COLOR    = Color3.fromRGB(100, 150, 255)
 -- FLAGS
 -- ==========================================
 _G.LazarusFlags = _G.LazarusFlags or {
+    -- Main
     InstantKill = false,
     InfAmmo     = false,
     NoRecoil    = false,
     FOVEnabled  = false,
     FOVValue    = 70,
+    Triggerbot  = false,
+    DoublePoints = false,
+    -- ESP
     ZombieESP   = false,
     BoxESP      = false,
     PaPESP      = false,
     PerkESP     = false,
-    Noclip      = false,
-    Speed       = false,
-    RainbowGun  = false,
+    -- Perks
     QuickRevive = false,
     DoubleTap   = false,
     SpeedCola   = false,
     Juggernog   = false,
     MuleKick    = false,
-    DoublePoints = false,
-    Triggerbot  = false,
+    -- Misc
+    Noclip      = false,
+    Speed       = false,
+    RainbowGun  = false,
+    -- Weapon Mods
+    WeaponModsEnabled = false,
+    RapidFire   = false,
+    AlwaysAuto  = false,
+    NoSpread    = false,
+    NoSway      = false,
+    InstantReload = false,
+    InfPenetration = false,
+    DamageMode  = "Normal",
+    CustomDamageVal = 1000,
 }
 local Flags = _G.LazarusFlags
 
@@ -65,36 +80,90 @@ local TeleportCoords = {
 }
 
 -- ==========================================
--- BYPASS & HOOKS
+-- WEAPON MODS (GC SCAN)
 -- ==========================================
-local oldNamecall
-oldNamecall = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
-    local method = getnamecallmethod()
-    local args = {...}
+local activeWeaponTable = nil
+local originalStats = {}
+
+local function scanAndModifyGC()
+    if not getgc then return end
+    local getinfo = debug.getinfo or getinfo
+    if not getinfo then return end
     
-    -- Блокируем проверки античита
-    if self.Name == "SendData" and (method == "FireServer" or method == "fireServer") then
-        local eventName = args[1]
-        if type(eventName) == "string" then
-            if eventName == "AC Tamper" or eventName == "MemCheck" or eventName == "ZombieBox" or eventName == "ESP" then
-                return -- Игнорируем проверку
+    for _, f in ipairs(getgc()) do
+        if type(f) == "function" then
+            local infoOk, info = pcall(getinfo, f)
+            if infoOk and info and info.source and info.source:find("WeaponScript") then
+                for i = 1, 60 do
+                    local ok, name, val = pcall(debug.getupvalue, f, i)
+                    if not ok or not name then break end
+                    
+                    if type(val) == "table" and val.WeaponName and (val.FireTime or val.Semi ~= nil) then
+                        activeWeaponTable = val
+                        local wName = val.WeaponName
+                        
+                        if not originalStats[wName] then
+                            originalStats[wName] = {
+                                Ammo = val.Ammo, MagSize = val.MagSize, StoredAmmo = val.StoredAmmo,
+                                MaxAmmo = val.MaxAmmo, FireTime = val.FireTime, Semi = val.Semi,
+                                ReloadTime = val.ReloadTime, Penetration = val.Penetration,
+                                Sway = val.Sway, Spread = val.Spread and {Min = val.Spread.Min, Max = val.Spread.Max, Movement = val.Spread.Movement} or {Min=0,Max=0,Movement=0},
+                                DamageMax = val.Damage and val.Damage.Max or 20, DamageMin = val.Damage and val.Damage.Min or 20
+                            }
+                        end
+                        
+                        local def = originalStats[wName]
+                        
+                        -- Применяем только если ГЛАВНЫЙ тумблер включен
+                        if Flags.WeaponModsEnabled then
+                            if Flags.RapidFire then val.FireTime = 0.05 else val.FireTime = def.FireTime end
+                            if Flags.AlwaysAuto then val.Semi = false else val.Semi = def.Semi end
+                            if Flags.InstantReload then val.ReloadTime = 0.01 else val.ReloadTime = def.ReloadTime end
+                            if Flags.InfPenetration then val.Penetration = 99 else val.Penetration = def.Penetration end
+                            if Flags.NoSway then val.Sway = 0 else val.Sway = def.Sway end
+                            
+                            if val.Spread then
+                                if Flags.NoSpread then
+                                    val.Spread.Min = 0; val.Spread.Max = 0; val.Spread.Movement = 0
+                                else
+                                    val.Spread.Min = def.Spread.Min; val.Spread.Max = def.Spread.Max; val.Spread.Movement = def.Spread.Movement
+                                end
+                            end
+                            
+                            if val.Damage then
+                                if Flags.DamageMode == "One-Shot" then val.Damage.Max = 99999; val.Damage.Min = 99999
+                                elseif Flags.DamageMode == "Custom" then val.Damage.Max = Flags.CustomDamageVal; val.Damage.Min = Flags.CustomDamageVal
+                                else val.Damage.Max = def.DamageMax; val.Damage.Min = def.DamageMin end
+                            end
+                        else
+                            -- Если главный выключен, возвращаем всё в норму
+                            val.FireTime = def.FireTime
+                            val.Semi = def.Semi
+                            val.ReloadTime = def.ReloadTime
+                            val.Penetration = def.Penetration
+                            val.Sway = def.Sway
+                            if val.Spread then
+                                val.Spread.Min = def.Spread.Min; val.Spread.Max = def.Spread.Max; val.Spread.Movement = def.Spread.Movement
+                            end
+                            if val.Damage then
+                                val.Damage.Max = def.DamageMax; val.Damage.Min = def.DamageMin
+                            end
+                        end
+                    end
+                end
             end
         end
     end
+end
 
-    -- Instant Kill
-    if self.Name == "Damage" and (method == "FireServer" or method == "fireServer") and Flags.InstantKill then
-        if type(args[1]) == "table" and args[1]["Damage"] ~= nil then
-            args[1]["Damage"] = ONE_SHOT_DMG
-            return oldNamecall(self, unpack(args))
-        end
+task.spawn(function()
+    while task.wait(0.5) do
+        scanAndModifyGC()
     end
-    
-    return oldNamecall(self, ...)
-end))
+end)
 
 -- ==========================================
--- CORE LOGIC (OLD AMMO SCAN)
+-- CORE LOGIC (Инф патроны)
 -- ==========================================
 local hookedAmmo = {}
 
@@ -227,10 +296,39 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- ОСТАЛЬНОЙ КОД (ESP, FOV, SPEED, NOCLIP)
+-- HOOKS (Instant Kill & Bypass)
 -- ==========================================
-local originalFOV = Workspace.CurrentCamera.FieldOfView
+local oldNamecall
+oldNamecall = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
+    local method = getnamecallmethod()
+    local args = {...}
+    
+    if self.Name == "SendData" and (method == "FireServer" or method == "fireServer") then
+        local eventName = args[1]
+        if type(eventName) == "string" then
+            if eventName == "AC Tamper" or eventName == "MemCheck" or eventName == "ZombieBox" or eventName == "ESP" then
+                return
+            end
+        end
+    end
 
+    if self.Name == "Damage" and (method == "FireServer" or method == "fireServer") and Flags.InstantKill then
+        if type(args[1]) == "table" and args[1]["Damage"] ~= nil then
+            args[1]["Damage"] = ONE_SHOT_DMG
+            return oldNamecall(self, unpack(args))
+        end
+    end
+    
+    return oldNamecall(self, ...)
+end))
+
+-- ==========================================
+-- ОСТАЛЬНОЙ КОД (ESP, FOV, SPEED, NOCLIP, TP, TRIGGERBOT)
+-- ==========================================
+-- (Вставь сюда свои старые блоки для FOV, Speed, Noclip, ESP, Triggerbot и Teleports. 
+-- Они не менялись.)
+
+local originalFOV = Workspace.CurrentCamera.FieldOfView
 RunService.RenderStepped:Connect(function()
     local cam = Workspace.CurrentCamera
     if not cam then return end
@@ -244,16 +342,11 @@ end)
 RunService.RenderStepped:Connect(function()
     local char = player.Character
     if not char then return end
-
     local hum = char:FindFirstChildOfClass("Humanoid")
     if hum then
-        if Flags.Speed and hum.WalkSpeed ~= 60 then
-            hum.WalkSpeed = 60
-        elseif not Flags.Speed and hum.WalkSpeed ~= 16 then
-            hum.WalkSpeed = 16
-        end
+        if Flags.Speed and hum.WalkSpeed ~= 60 then hum.WalkSpeed = 60
+        elseif not Flags.Speed and hum.WalkSpeed ~= 16 then hum.WalkSpeed = 16 end
     end
-
     if Flags.Noclip then
         for _, p in ipairs(char:GetDescendants()) do
             if p:IsA("BasePart") then p.CanCollide = false end
@@ -261,7 +354,6 @@ RunService.RenderStepped:Connect(function()
     end
 end)
 
--- ESP LOGIC (Zombie, Box, PaP, Perk) - Оставляем без изменений
--- [Код ESP и Triggerbot из предыдущей версии]
+-- ... (Остальной код ESP и Triggerbot) ...
 
-print("[Grondex Hub] main loaded — v2.8.1")
+print("[Grondex Hub] main loaded — v3.1.0")
