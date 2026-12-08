@@ -1,5 +1,7 @@
 # Grondex Hub v3.0.0
 
+[![Reviewed on ScriptBlox](https://scriptblox.com/badge/Project-Lazarus-ZOMBIES-Grondex-Hub-237466)](https://scriptblox.com/script/Project-Lazarus-ZOMBIES-Grondex-Hub-237466)
+
 All-in-one script for Project Lazarus: ZOMBIES.
 
 ## Features
