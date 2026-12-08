@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.8.5 (Added Lab Teleports)
+    Version: 1.8.5 (Fixed Lab Teleports)
     ============================================================
 --]]
 
@@ -388,4 +388,63 @@ CreditsTab:Paragraph({
 CreditsTab:Divider()
 
 CreditsTab:Paragraph({
-    Title = "
+    Title = "Special Thanks",
+    Desc  = "WindUI by Footagesus\nRoblox Lua community",
+})
+
+local AboutTab = Window:Tab({ Title = "About", Icon = "info" })
+
+AboutTab:Paragraph({
+    Title = "About Grondex Hub",
+    Desc  = "All-in-one script for Project Lazarus: ZOMBIES. Built to make the game more fun and less grindy. Works on mobile and PC.",
+})
+
+AboutTab:Divider()
+
+AboutTab:Paragraph({
+    Title = "Version",
+    Desc  = "1.8.5",
+})
+
+AboutTab:Paragraph({
+    Title = "Author",
+    Desc  = "Noxis-spec",
+})
+
+AboutTab:Paragraph({
+    Title = "Repository",
+    Desc  = "github.com/Noxis-spec/project-lazarus-script",
+})
+
+AboutTab:Paragraph({
+    Title = "Tested On",
+    Desc  = "Arceus X Neo, Delta, Xeno",
+})
+
+AboutTab:Paragraph({
+    Title = "Requirements",
+    Desc  = "Executor with hookmetamethod, getrawmetatable, getreg support.",
+})
+
+AboutTab:Divider()
+
+AboutTab:Paragraph({
+    Title = "Features",
+    Desc  = "Instant Kill, Infinite Ammo, No Recoil, FOV Changer, Rainbow Gun, Zombie ESP, Mystery Box ESP, Pack-a-Punch ESP, Speed, Noclip, Visual Perks, Teleports (School & Lab)",
+})
+
+AboutTab:Divider()
+
+AboutTab:Paragraph({
+    Title = "Warning",
+    Desc  = "Using this script violates Roblox Terms of Service. Use on alternate accounts only. The author is not responsible for any bans.",
+})
+
+AboutTab:Divider()
+
+AboutTab:Paragraph({
+    Title = "License",
+    Desc  = "Free to use, modify and redistribute. Attribution appreciated but not required.",
+})
+
+print("[Grondex Hub] UI loaded — v1.8.5")
