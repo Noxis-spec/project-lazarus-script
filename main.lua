@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.7.0 (Added Auto-Buy with Teleport)
+    Version: 1.8.0 (Added Teleports)
 
     WHAT THIS FILE DOES:
       Reads flags from _G.LazarusFlags (set by ui.lua) and
@@ -547,52 +547,62 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- AUTO BUY PERK (WITH TELEPORT)
+-- TELEPORT SYSTEM
 -- ==========================================
-function AutoBuyPerk(perkName)
-    local interactFolder = game.Workspace:FindFirstChild("Interact")
-    if not interactFolder then 
-        warn("[AutoBuy] Interact folder not found.")
-        return 
-    end
-    
-    local perkModel = interactFolder:FindFirstChild(perkName)
-    if not perkModel then 
-        warn("[AutoBuy] Perk model not found: " .. perkName)
-        return 
-    end
-
+function TeleportTo(objectName)
     local char = player.Character
     if not char then return end
     local hrp = char:FindFirstChild("HumanoidRootPart")
     if not hrp then return end
 
-    local originalCFrame = hrp.CFrame
-
-    local targetPart = perkModel:FindFirstChildWhichIsA("BasePart")
-    if not targetPart then
-        warn("[AutoBuy] No BasePart found in model.")
-        return
+    local target = nil
+    -- Ищем объект по всему Workspace
+    for _, v in ipairs(Workspace:GetDescendants()) do
+        if v:IsA("Model") and v.Name == objectName then
+            target = v
+            break
+        end
     end
 
-    local prompt = perkModel:FindFirstChild("Activate")
-    if not prompt then
-        warn("[AutoBuy] Activate prompt not found. Is power on?")
-        return
+    if target then
+        local targetPart = target:FindFirstChildWhichIsA("BasePart")
+        if targetPart then
+            hrp.CFrame = targetPart.CFrame * CFrame.new(0, 3, 0) -- Телепорт чуть выше объекта
+            print("[Teleport] Teleported to:", objectName)
+        end
+    else
+        warn("[Teleport] Object not found:", objectName)
     end
-
-    hrp.CFrame = targetPart.CFrame * CFrame.new(0, 3, 3)
-    task.wait(0.2)
-
-    if prompt:IsA("ProximityPrompt") then
-        prompt:InputHoldBegin()
-        task.wait(prompt.HoldDuration or 0.1)
-        prompt:InputHoldEnd()
-        print("[AutoBuy] Bought:", perkName)
-    end
-
-    task.wait(0.1)
-    hrp.CFrame = originalCFrame
 end
 
-print("[Grondex Hub] main loaded — v1.7.0")
+-- Специальная функция для Рубильника (Power Switch)
+function TeleportToPower()
+    local char = player.Character
+    if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+
+    local powerSwitch = nil
+    -- Ищем рубильник по разным названиям
+    for _, v in ipairs(Workspace:GetDescendants()) do
+        local n = v.Name:lower()
+        if n:find("power") or n:find("switch") or n:find("breaker") then
+            if v:IsA("Model") or v:IsA("BasePart") then
+                powerSwitch = v
+                break
+            end
+        end
+    end
+
+    if powerSwitch then
+        local targetPart = powerSwitch:FindFirstChildWhichIsA("BasePart") or powerSwitch
+        if targetPart then
+            hrp.CFrame = targetPart.CFrame * CFrame.new(0, 3, 0)
+            print("[Teleport] Teleported to Power Switch")
+        end
+    else
+        warn("[Teleport] Power switch not found")
+    end
+end
+
+print("[Grondex Hub] main loaded — v1.8.0")
