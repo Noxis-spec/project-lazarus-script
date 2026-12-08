@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.9.0 (Smart Lab Teleports)
+    Version: 1.9.1 (Smart Lab, English only)
     ============================================================
 --]]
 
@@ -49,7 +49,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
 local Flags = _G.LazarusFlags
 
 -- ==========================================
--- TELEPORT COORDINATES (SCHOOL FALLBACKS)
+-- TELEPORT COORDINATES (SCHOOL ONLY)
 -- ==========================================
 local TeleportCoords = {
     School_Power       = Vector3.new(-4.60, 20.20, 89.54), 
@@ -531,47 +531,47 @@ end)
 -- TELEPORT FUNCTIONS
 -- ==========================================
 
--- Умный телепорт для Лабы
-local function SmartTeleport(keywords, fallbackCoords)
+local function SmartTeleportLab(keywords)
     local char = player.Character
     if not char then return end
     local hrp = char:FindFirstChild("HumanoidRootPart")
     if not hrp then return end
 
     local target = nil
-    for _, v in ipairs(Workspace:GetDescendants()) do
-        if v:IsA("Model") or v:IsA("BasePart") then
-            local nameLower = v.Name:lower()
-            for _, keyword in ipairs(keywords) do
-                if nameLower:find(keyword:lower()) then target = v; break end
+    local teleportersFolder = Workspace:FindFirstChild("Teleporters")
+    
+    if teleportersFolder then
+        for _, v in ipairs(teleportersFolder:GetDescendants()) do
+            if v:IsA("Model") or v:IsA("BasePart") then
+                local nameLower = v.Name:lower()
+                for _, keyword in ipairs(keywords) do
+                    if nameLower:find(keyword:lower()) then 
+                        target = v 
+                        break 
+                    end
+                end
+                if target then break end
             end
-            if target then break end
         end
     end
 
     if target then
         local part = target:FindFirstChildWhichIsA("BasePart") or target
         hrp.CFrame = CFrame.new(part.Position + Vector3.new(0, 3, 0))
-        print("[Teleport] Smart found:", target.Name)
-        return
-    end
-
-    if fallbackCoords then
-        hrp.CFrame = CFrame.new(fallbackCoords + Vector3.new(0, 3, 0))
-        print("[Teleport] Fallback used for:", keywords[1])
+        print("[Teleport] Lab found:", target.Name)
+    else
+        warn("[Teleport] Object not found in Lab (Teleporters folder missing?)")
     end
 end
 
--- Функции для Лабы (их вызывает ui.lua)
-function TPG_Lab_QuickRevive() SmartTeleport({"Quick Revive", "QuickRevive"}, nil) end
-function TPG_Lab_Juggernog() SmartTeleport({"Juggernog", "Jugg"}, nil) end
-function TPG_Lab_SpeedCola() SmartTeleport({"Speed Cola", "SpeedCola"}, nil) end
-function TPG_Lab_DoubleTap() SmartTeleport({"Double Tap", "DoubleTap"}, nil) end
-function TPG_Lab_MuleKick() SmartTeleport({"Mule Kick", "MuleKick"}, nil) end
-function TPG_Lab_PaP() SmartTeleport({"Pack-a-Punch", "PackAPunch", "PaP"}, nil) end
-function TPG_Lab_Power() SmartTeleport({"Power", "Switch", "Breaker"}, nil) end
+function TPG_Lab_QuickRevive() SmartTeleportLab({"Quick Revive", "QuickRevive"}) end
+function TPG_Lab_Juggernog() SmartTeleportLab({"Juggernog", "Jugg"}) end
+function TPG_Lab_SpeedCola() SmartTeleportLab({"Speed Cola", "SpeedCola"}) end
+function TPG_Lab_DoubleTap() SmartTeleportLab({"Double Tap", "DoubleTap"}) end
+function TPG_Lab_MuleKick() SmartTeleportLab({"Mule Kick", "MuleKick"}) end
+function TPG_Lab_PaP() SmartTeleportLab({"Pack-a-Punch", "PackAPunch", "PaP"}) end
+function TPG_Lab_Power() SmartTeleportLab({"Power", "Switch", "Breaker"}) end
 
--- Умный телепорт для ящика
 function TeleportToMysteryBox()
     local char = player.Character
     if not char then return end
@@ -592,7 +592,6 @@ function TeleportToMysteryBox()
     end
 end
 
--- Жесткие телепорты для Школы
 function TeleportToCoords(coordName)
     if coordName == "School_MysteryBox" then TeleportToMysteryBox(); return end
     local targetPos = TeleportCoords[coordName]
@@ -604,4 +603,4 @@ function TeleportToCoords(coordName)
     hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, 3, 0))
 end
 
-print("[Grondex Hub] main loaded — v1.9.0")
+print("[Grondex Hub] main loaded — v1.9.1")
