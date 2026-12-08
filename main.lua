@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 1.6.0 (Added Auto-Buy Perk)
+    Version: 1.7.0 (Added Auto-Buy with Teleport)
 
     WHAT THIS FILE DOES:
       Reads flags from _G.LazarusFlags (set by ui.lua) and
@@ -547,7 +547,7 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- AUTO BUY PERK
+-- AUTO BUY PERK (WITH TELEPORT)
 -- ==========================================
 function AutoBuyPerk(perkName)
     local interactFolder = game.Workspace:FindFirstChild("Interact")
@@ -562,16 +562,37 @@ function AutoBuyPerk(perkName)
         return 
     end
 
+    local char = player.Character
+    if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+
+    local originalCFrame = hrp.CFrame
+
+    local targetPart = perkModel:FindFirstChildWhichIsA("BasePart")
+    if not targetPart then
+        warn("[AutoBuy] No BasePart found in model.")
+        return
+    end
+
     local prompt = perkModel:FindFirstChild("Activate")
-    
-    if prompt and prompt:IsA("ProximityPrompt") then
+    if not prompt then
+        warn("[AutoBuy] Activate prompt not found. Is power on?")
+        return
+    end
+
+    hrp.CFrame = targetPart.CFrame * CFrame.new(0, 3, 3)
+    task.wait(0.2)
+
+    if prompt:IsA("ProximityPrompt") then
         prompt:InputHoldBegin()
         task.wait(prompt.HoldDuration or 0.1)
         prompt:InputHoldEnd()
-        print("[AutoBuy] Attempted to buy:", perkName)
-    else
-        warn("[AutoBuy] Activate prompt not found. Is power on?")
+        print("[AutoBuy] Bought:", perkName)
     end
+
+    task.wait(0.1)
+    hrp.CFrame = originalCFrame
 end
 
-print("[Grondex Hub] main loaded — v1.6.0")
+print("[Grondex Hub] main loaded — v1.7.0")
