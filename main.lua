@@ -4,7 +4,7 @@
     ============================================================
     Author: Noxis-spec
     GitHub: https://github.com/Noxis-spec/project-lazarus-script
-    Version: 2.5.0 (Perk ESP)
+    Version: 2.5.1 (Perk ESP with Text)
     ============================================================
 --]]
 
@@ -26,15 +26,6 @@ local PAP_ESP_COLOR    = Color3.fromRGB(100, 150, 255)
 local ESP_REFRESH  = 1
 local AMMO_REFRESH = 0.2
 
--- Цвета для машин перков
-local PERK_COLORS = {
-    ["Juggernog"] = Color3.fromRGB(255, 0, 0),       -- Красный
-    ["Speed Cola"] = Color3.fromRGB(0, 255, 0),      -- Зеленый
-    ["Quick Revive"] = Color3.fromRGB(0, 150, 255),  -- Синий
-    ["Double Tap"] = Color3.fromRGB(255, 255, 0),    -- Желтый
-    ["Mule Kick"] = Color3.fromRGB(150, 0, 255)      -- Фиолетовый
-}
-
 -- ==========================================
 -- FLAGS
 -- ==========================================
@@ -47,7 +38,7 @@ _G.LazarusFlags = _G.LazarusFlags or {
     ZombieESP   = false,
     BoxESP      = false,
     PaPESP      = false,
-    PerkESP     = false, -- Новый флаг
+    PerkESP     = false,
     Noclip      = false,
     Speed       = false,
     RainbowGun  = false,
@@ -260,7 +251,7 @@ RunService.RenderStepped:Connect(function()
 end)
 
 -- ==========================================
--- ESP LOGIC
+-- ESP LOGIC (ZOMBIE, BOX, PAP)
 -- ==========================================
 local zombieCache = {}
 
@@ -384,13 +375,15 @@ task.spawn(function()
 end)
 
 -- ==========================================
--- PERK ESP (MACHINES)
+-- PERK ESP (MACHINES WITH TEXT)
 -- ==========================================
 local perkCache = {}
 
-local function applyPerkESP(model, color)
+local function applyPerkESP(model, color, name)
     if perkCache[model] then return end
     if not model:IsA("Model") then return end
+
+    -- Highlight
     local hl = Instance.new("Highlight")
     hl.FillColor = color
     hl.OutlineColor = color
@@ -399,7 +392,27 @@ local function applyPerkESP(model, color)
     hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
     hl.Adornee = model
     hl.Parent = game:GetService("CoreGui")
-    perkCache[model] = hl
+
+    -- Text
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "PerkText"
+    billboard.Adornee = model
+    billboard.Size = UDim2.new(0, 100, 0, 30)
+    billboard.StudsOffset = Vector3.new(0, 4, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Parent = game:GetService("CoreGui")
+
+    local textLabel = Instance.new("TextLabel")
+    textLabel.Size = UDim2.new(1, 0, 1, 0)
+    textLabel.BackgroundTransparency = 1
+    textLabel.Text = name
+    textLabel.TextColor3 = color
+    textLabel.TextSize = 14
+    textLabel.Font = Enum.Font.GothamBold
+    textLabel.TextStrokeTransparency = 0.5
+    textLabel.Parent = billboard
+
+    perkCache[model] = {hl = hl, billboard = billboard}
 end
 
 task.spawn(function()
@@ -407,23 +420,37 @@ task.spawn(function()
         if Flags.PerkESP then
             local interactFolder = Workspace:FindFirstChild("Interact")
             if interactFolder then
-                for perkName, color in pairs(PERK_COLORS) do
-                    local perkModel = interactFolder:FindFirstChild(perkName)
+                local perkData = {
+                    {name = "Juggernog", color = Color3.fromRGB(255, 0, 0)},
+                    {name = "Speed Cola", color = Color3.fromRGB(0, 255, 0)},
+                    {name = "Quick Revive", color = Color3.fromRGB(0, 150, 255)},
+                    {name = "Double Tap Root Beer", color = Color3.fromRGB(255, 255, 0)},
+                    {name = "Mule Kick", color = Color3.fromRGB(150, 0, 255)}
+                }
+
+                for _, perk in ipairs(perkData) do
+                    local perkModel = interactFolder:FindFirstChild(perk.name)
                     if perkModel then
-                        applyPerkESP(perkModel, color)
+                        applyPerkESP(perkModel, perk.color, perk.name)
                     end
                 end
             end
-            -- Удаляем хайлайты, если машинка пропала
-            for model, hl in pairs(perkCache) do
-                if not model.Parent or not hl.Parent then
-                    pcall(function() hl:Destroy() end)
+            -- Cleanup
+            for model, data in pairs(perkCache) do
+                if not model.Parent then
+                    pcall(function() 
+                        data.hl:Destroy() 
+                        data.billboard:Destroy()
+                    end)
                     perkCache[model] = nil
                 end
             end
         else
-            for model, hl in pairs(perkCache) do
-                pcall(function() hl:Destroy() end)
+            for model, data in pairs(perkCache) do
+                pcall(function() 
+                    data.hl:Destroy() 
+                    data.billboard:Destroy()
+                end)
                 perkCache[model] = nil
             end
         end
@@ -700,4 +727,4 @@ function TeleportToCoords(coordName)
     print("[Teleport] Teleported to:", coordName)
 end
 
-print("[Grondex Hub] main loaded — v2.5.0")
+print("[Grondex Hub] main loaded — v2.5.1")
